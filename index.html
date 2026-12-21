@@ -103,7 +103,18 @@ textarea{min-height:110px;resize:vertical}
 .dash-job b{display:block;line-height:1.35}.dash-job span{color:var(--mut);font-size:13px;font-weight:700}
 .dash-job em{font-style:normal;font-family:Oswald,sans-serif;color:var(--gold);white-space:nowrap}
 .foot{margin-top:26px;text-align:center;color:#6f6a5e;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}}
+.match-big{font-family:Oswald,sans-serif;font-size:22px;color:var(--gold);letter-spacing:.03em}
+.match-big small{font-family:Archivo,sans-serif;font-size:13px;color:var(--mut);font-weight:700;letter-spacing:0}
+details.more{margin-top:22px;border:1.5px solid var(--line);background:var(--panel)}
+details.more summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;font-size:16px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:"  ▾";color:var(--gold)}
+details.more[open] summary:after{content:"  ▴"}
+.more-body{padding:0 18px 18px}
+.nextbar{position:sticky;bottom:0;margin-top:24px;padding:12px 0 max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));background:linear-gradient(180deg,transparent,var(--bg) 30%);display:flex;gap:10px;align-items:stretch}
+.nextbar .btn{flex:1;min-height:64px;font-size:19px}
+.showall{width:100%;margin-top:14px;min-height:54px;font-size:16px}
+@media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}.nextbar .act{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,25 +176,25 @@ textarea{min-height:110px;resize:vertical}
 
   <!-- SCREEN 3 : JOBS -->
   <main class="screen" data-step="3">
-    <p class="kicker">Page 3 · The mission board</p>
-    <h2 id="jobsHeading">Chennai jobs <span class="red">for you</span></h2>
-    <p class="lede">Live Chennai openings for <b>your field</b> first, then the starter catalog where it matches you.</p>
-    <div class="okbox" id="fetchSummary"></div>
-    <div class="panel" style="margin-bottom:6px">
-      <h3 class="sec-title" style="margin-top:0" id="searchTitle">Live search for your profile</h3>
-      <p class="note" style="margin:0 0 13px" id="searchNote"></p>
-      <div class="actions" id="searchLinks"></div>
-    </div>
-    <h3 class="sec-title">Starter catalog</h3>
-    <p class="note" style="margin:0">Chennai embedded &amp; QA snapshot, 22 Dec 2026 — shown only where it matches your field. <span id="barCounts"></span></p>
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="🔍 Search title, company, skill…" aria-label="Search jobs">
-      <select id="sort" aria-label="Sort jobs"><option value="match">Best match first</option><option value="fresh">Fresher-friendly first</option><option value="az">Company A–Z</option></select>
-    </div>
-    <div class="filters" id="filters"></div>
+    <h2 id="jobsHeading">Your Chennai jobs <span class="red">are ready</span> 🎉</h2>
+    <p class="lede">We found jobs for <b>your field</b>. Tap a job to see it, or tap <b>Next</b> below.</p>
     <div class="jobs" id="jobList"></div>
-    <p class="note" style="margin-top:16px">Openings can close anytime — confirm details on the posting before applying. This page itself does not submit applications yet; your mode choice on the next page tells Jarvis how to apply once Sriram activates the backend.</p>
-    <div class="navrow"><button class="act" data-next="2" type="button">← Back</button><button class="btn btn-red" data-next="4" type="button">Choose auto mode →</button></div>
+    <button class="act showall" id="showAllJobs" type="button" style="display:none">Show all jobs</button>
+    <details class="more" id="moreJobs">
+      <summary>More jobs</summary>
+      <div class="more-body">
+        <div class="okbox" id="fetchSummary"></div>
+        <h3 class="sec-title" style="margin-top:0" id="searchTitle">See more Chennai jobs</h3>
+        <p class="note" style="margin:0 0 13px" id="searchNote"></p>
+        <div class="actions" id="searchLinks"></div>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="🔍 Search job or company…" aria-label="Search jobs">
+          <select id="sort" aria-label="Sort jobs"><option value="match">Best match first</option><option value="fresh">Fresher-friendly first</option><option value="az">Company A–Z</option></select>
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+    </details>
+    <div class="nextbar"><button class="act" data-next="2" type="button">← Back</button><button class="btn btn-red" data-next="4" type="button">Next: Choose auto or semi-auto →</button></div>
   </main>
 
   <!-- SCREEN 4 : MODE -->
@@ -400,8 +411,9 @@ $("resumeFile").addEventListener("change",function(){
 });
 $("exp").addEventListener("change",function(){saveProfile();render()});
 $("search").addEventListener("input",render);
+$("showAllJobs").onclick=function(){state.showAllJobs=true;render()};
 $("sort").addEventListener("change",render);
-var FILTERS=[["all","All starter jobs"],["embedded-sw","Embedded software"],["embedded-hw","Embedded hardware"],["qa","QA / automation"],["fresh","Fresher-friendly"],["saved","★ Saved"],["applied","✓ Applied"]];
+var FILTERS=[["all","All jobs"],["embedded-sw","Embedded software"],["embedded-hw","Embedded hardware"],["qa","QA / automation"],["fresh","Fresher-friendly"]];
 FILTERS.forEach(function(f){
   var b=document.createElement("button");b.type="button";b.className="fbtn"+(f[0]==="all"?" on":"");b.textContent=f[1];
   b.onclick=function(){state.filter=f[0];Array.prototype.forEach.call($("filters").children,function(x){x.classList.remove("on")});b.classList.add("on");render()};
@@ -421,20 +433,17 @@ function searchLinks(){
     ["Indeed India","https://in.indeed.com/jobs?"+(query?"q="+encodeURIComponent(query)+"&":"")+"l=Chennai"],
     ["Google jobs search","https://www.google.com/search?q="+encodeURIComponent((terms.length?terms.join(" / ")+" jobs in Chennai":"jobs in Chennai")+(skills.length?" "+skills.join(" "):""))]
   ];
-  $("searchTitle").textContent=display.length?"Live Chennai search: "+display.join(" / "):"Live Chennai search — pick your field on page 2";
-  var hasNonCatalog=picked.some(function(r){return !CATALOG_ROLES[r[0]]})||!!custom;
-  $("searchNote").textContent=!display.length
-    ? "Chennai only, always. Pick your field on the resume page and these become live searches for exactly your field in Chennai."
-    : hasNonCatalog
-      ? "Fresh live openings in Chennai for your field — this is your main path. The starter catalog below is embedded & QA only, so it shows only where it matches you."
-      : "Fresh live openings in Chennai for your field, beyond the starter catalog below.";
+  $("searchTitle").textContent="See more Chennai jobs";
+  $("searchNote").textContent=display.length
+    ? "Tap any button to see more fresh Chennai jobs for "+display.join(" / ")+"."
+    : "Tap any button to see fresh Chennai jobs. Pick your field on the resume page for jobs that match you better.";
   $("searchLinks").innerHTML=links.map(function(l){return '<a class="act" target="_blank" rel="noopener" href="'+esc(l[1])+'">'+esc(l[0])+' ↗</a>'}).join("");
   return {roles:display,custom:custom,picked:picked};
 }
 function render(){
   var q=$("search").value.trim().toLowerCase(), sort=$("sort").value;
   var prof=searchLinks();
-  $("jobsHeading").innerHTML=prof.roles.length?'Chennai jobs <span class="red">for your field</span>':'Chennai jobs <span class="red">for you</span>';
+  $("jobsHeading").innerHTML='Your Chennai jobs <span class="red">are ready</span> 🎉';
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
   var pickedCatalog=pickedRoles.filter(function(k){return CATALOG_ROLES[k]});
   var customCatalog=/embedded|firmware|\bqa\b|quality|test/i.test(prof.custom||"");
@@ -459,33 +468,25 @@ function render(){
   var best=list.length&&list[0].score!==null?list[0]:null;
   var hasNonCatalog=pickedRoles.some(function(k){return !CATALOG_ROLES[k]})||!!prof.custom;
   $("matchNote").textContent = !picked.length&&!pickedRoles.length&&!prof.custom
-    ? "Location is fixed: Chennai only. Pick your field and a few skills — or paste/upload your resume — and the next page adapts to you."
-    : "Your profile: "+(prof.roles.length?prof.roles.join(" / "):"your field")+" in Chennai only, "+$("exp").selectedOptions[0].textContent.toLowerCase()+(picked.length?", skills: "+picked.join(", "):"")+"."+(best&&best.score!==null?" Top starter-catalog match: "+best.j.title.split("(")[0].trim()+" at "+best.j.company+" — "+best.score+"%.":"")+(hasNonCatalog&&!pickedCatalog.length?" Your main path is the live Chennai search on the next page.":" Live Chennai search links on the next page update with your inputs.");
-  if(!list.length){$("jobList").innerHTML='<div class="empty" style="grid-column:1/-1">'+((state.filter==="saved"||state.filter==="applied")
-    ? "Nothing here yet — tap ★ Save or ✓ Applied on a job and it will show up here."
-    : "No starter-catalog jobs for that — the catalog is embedded & QA only.<br>Use the live Chennai search links above for "+esc(prof.roles.join(" / ")||"your field")+" — fresh openings, your main path.")+'</div>'}
-  else $("jobList").innerHTML=list.map(function(x){
-    var j=x.j, st=state.status[x.i], me=minExp(j);
-    var salary=j.salary?(" · ₹"+Number(String(j.salary).match(/\d+/)[0]).toLocaleString("en-IN")+" /yr"):"";
+    ? "📍 Chennai only. Pick your field above — or paste your resume — then tap the button below to see your jobs."
+    : "✓ Ready: "+(prof.roles.length?prof.roles.join(" / "):"your field")+" jobs in Chennai"+(best&&best.score!==null?". Best match for you: "+best.score+"%":"")+". Tap below to see them.";
+  var showAll=state.showAllJobs||!!q||state.filter!=="all";
+  var visible=showAll?list:list.slice(0,6);
+  var sa=$("showAllJobs");
+  if(sa){sa.style.display=(!showAll&&list.length>6)?"flex":"none";sa.textContent="Show all "+list.length+" jobs";}
+  if(!list.length){
+    $("moreJobs").open=true;
+    $("jobList").innerHTML='<div class="empty" style="grid-column:1/-1">Tap a button below to see fresh Chennai jobs for '+esc(prof.roles.join(" / ")||"your field")+' 👇</div>';
+  }
+  else $("jobList").innerHTML=visible.map(function(x){
+    var j=x.j;
+    var exp=(j.experience&&j.experience!=="Not stated")?" · "+esc(j.experience):"";
     return '<article class="job"><div class="job-top"><div class="logo" style="background:'+colorFor(j.company)+'">'+esc(initials(j.company))+'</div>'+
-    '<div><h3>'+esc(j.title)+'</h3><div class="co">'+esc(j.company)+' · via '+esc(j.source)+'</div></div></div>'+
-    '<div class="meta">📍 '+esc(j.work_mode)+' · 🧑‍💻 '+esc(j.experience)+salary+(j.posted_text?' · 🗓 '+esc(j.posted_text):'')+'</div>'+
-    '<div class="tags"><span class="tag">'+esc(ROLE_LABEL[j.role_type]||j.role_type)+'</span>'+
-    (me!==null&&me<=1?'<span class="tag good">Fresher-friendly</span>':'')+
-    (j.apply_channel==="auto"?'<span class="tag good">Company career site</span>':'')+
-    jobSkills(j).slice(0,4).map(function(s){return '<span class="tag">'+esc(s)+'</span>'}).join("")+'</div>'+
-    (x.score!==null?'<div><div class="match">'+x.score+'% match <small>for your skills</small></div><div class="bar"><i style="width:'+x.score+'%"></i></div></div>'
-      :'<div class="match"><small>Add your skills on page 2 to see your match %</small></div>')+
-    '<div class="actions"><a class="btn apply" href="'+esc(j.url)+'" target="_blank" rel="noopener">Apply now ↗</a>'+
-    '<button type="button" class="act'+(st==="saved"?" on":"")+'" data-act="saved" data-i="'+x.i+'">★ Save</button>'+
-    '<button type="button" class="act'+(st==="applied"?" on":"")+'" data-act="applied" data-i="'+x.i+'">✓ Applied</button></div></article>';
+    '<div><h3>'+esc(j.title.split("(")[0].trim())+'</h3><div class="co">'+esc(j.company)+'</div></div></div>'+
+    '<div class="meta">📍 Chennai'+exp+'</div>'+
+    (x.score!==null?'<div class="match-big">'+x.score+'% <small>match for you</small></div>':'')+
+    '<div class="actions"><a class="btn apply" href="'+esc(j.url)+'" target="_blank" rel="noopener">View &amp; Apply ↗</a></div></article>';
   }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-act]"),function(b){
-    b.onclick=function(){var i=b.dataset.i;state.status[i]=state.status[i]===b.dataset.act?null:b.dataset.act;saveProfile();render()};
-  });
-  var saved=Object.values(state.status).filter(function(s){return s==="saved"}).length;
-  var applied=Object.values(state.status).filter(function(s){return s==="applied"}).length;
-  $("barCounts").textContent="· "+saved+" saved · "+applied+" applied (saved in this browser).";
   updateShare(); updateFetchSummary(); renderDashboard();
 }
 
@@ -508,13 +509,13 @@ function renderDashboard(){
     ["Mode", state.mode==="full"?"🤖 Full auto":state.mode==="semi"?"👆 Semi-auto":"Not chosen yet"],
     ["Mail updates", state.mail10?"✉️ Every 10 hours — ON":"✉️ Every 10 hours — OFF"],
     ["Next update", state.mail10?("Within 10 hours · by "+next.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+"<br><span style='color:var(--mut);font-size:13px'>starts once mail backend is active</span>"):"Turn on 10-hour mails in mode page"],
-    ["Matched jobs", matched.length+" in starter catalog"+(pickedRoles.length&&!pickedCatalog.length?"<br><span style='color:var(--mut);font-size:13px'>your field uses live Chennai search</span>":"")],
+    ["Matched jobs", matched.length+" Chennai jobs"+(pickedRoles.length&&!pickedCatalog.length?"":"")],
     ["Tracker", "★ "+saved+" saved · ✓ "+applied+" applied"]
   ];
   $("dashGrid").innerHTML=items.map(function(it){return '<div class="dash-item"><small>'+it[0]+'</small><b>'+it[1]+'</b></div>'}).join("");
   $("dashJobsNote").textContent=matched.length
-    ? "Top matches for your field in Chennai — tap any job to open it. Full list with live search links is on the jobs page."
-    : "Your field is not in the embedded/QA starter catalog, so your matched jobs come from the live Chennai search links on the jobs page.";
+    ? "Top matches for your field in Chennai — tap any job to open it."
+    : "Tap “See all jobs” below, then “More jobs”, to see fresh Chennai jobs for your field.";
   $("dashJobs").innerHTML=matched.slice(0,5).map(function(x){
     return '<a class="dash-job" href="'+esc(x.j.url)+'" target="_blank" rel="noopener"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+' · '+esc(x.j.work_mode)+(state.status[x.i]?" · "+state.status[x.i]:"")+'</span></div>'+(x.score!==null?'<em>'+x.score+'%</em>':'<em>↗</em>')+'</a>';
   }).join("");
