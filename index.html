@@ -145,7 +145,14 @@ body.dash-on:before,body.dash-on:after{display:none}
 .dash-head h2{font-size:40px;margin:0 0 8px}
 .dash-sub{color:var(--mut);font-size:16px;line-height:1.55;margin:0;word-break:break-word}
 .dash-sub b{color:#fff}
-.dash-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 30px}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 12px}
+.dash-applied-note{color:var(--mut);font-size:14px;line-height:1.55;margin:0 2px 28px;text-align:center}
+.dash-applied-note b{color:#fff}
+.typo-warn{display:none;background:#f2b70514;border:1.5px solid #f2b70588;padding:12px 14px;line-height:1.55;font-size:14.5px;margin-top:12px}
+.typo-warn.on{display:block}
+.typo-warn b{color:var(--gold);word-break:break-all}
+.typo-fix{display:block;width:100%;min-height:48px;margin-top:10px;background:var(--gold);color:#1a1200;border:0;font-weight:800;font-size:15.5px}
+.dash-typo{color:var(--gold);font-weight:800}
 .dash-stat{background:var(--panel);border:1.5px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:18px 6px 16px;text-align:center}
 .dash-stat.green{border-top-color:var(--green)}
 .dash-stat.red{border-top-color:var(--red)}
@@ -169,10 +176,10 @@ details.applied-box summary::-webkit-details-marker{display:none}
 details.applied-box summary:after{content:"  ▾";color:var(--gold)}
 details.applied-box[open] summary:after{content:"  ▴"}
 .applied-body{padding:0 18px 8px}
-.applied-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.applied-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .applied-row b{display:block;font-size:16px;line-height:1.35}
 .applied-row span{color:var(--mut);font-size:14px;font-weight:700}
-.applied-row button{flex:0 0 auto;min-height:42px;padding:8px 14px;background:transparent;color:var(--mut);border:1.5px solid var(--line);border-radius:10px;font-weight:800}
+.applied-row button{flex:0 1 auto;min-height:44px;padding:9px 14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;font-weight:800;line-height:1.3}
 .dash-actions{margin-top:30px}
 .dash-edit{width:100%;min-height:60px;background:var(--gold);color:#1a1200;border:0;border-radius:14px;font-size:18px;font-weight:800}
 .dash-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -215,7 +222,8 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="panel">
         <form id="mailForm">
           <div class="field"><label for="email">Your mail id</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email" inputmode="email"></div>
-          <button class="btn btn-red btn-block" id="continueBtn" type="submit">Continue →</button>
+          <div class="typo-warn" id="emailTypo" role="alert"></div>
+          <button class="btn btn-red btn-block" id="continueBtn" type="submit" style="margin-top:14px">Continue →</button>
         </form>
         <p class="note" id="emailMsg" style="margin:12px 0 0" role="status"></p>
         <button class="act edit-cancel" data-next="6" data-cancel="1" type="button" style="width:100%;margin-top:12px">✕ Cancel edit — back to dashboard</button>
@@ -327,6 +335,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="okbox" id="dashNotice" role="status"></div>
 
       <div class="dash-stats" id="dashStats"></div>
+      <p class="dash-applied-note">ℹ️ <b>“You marked applied”</b> is only your mark here. Company mail comes only after you submit on the company site. Tapping “I applied” only marks here.</p>
       <div id="dashFollowUp"></div>
       <div id="dashSearch"></div>
 
@@ -338,7 +347,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       </section>
 
       <details class="applied-box" id="appliedBox">
-        <summary id="appliedSummary">✅ Applied (0)</summary>
+        <summary id="appliedSummary">✅ You marked applied (0)</summary>
         <div class="applied-body">
           <p class="dash-sec-note" id="appliedNote" style="margin:4px 0 6px"></p>
           <div id="appliedList"></div>
@@ -645,11 +654,12 @@ function renderDashboard(){
   $("dashSub").innerHTML=(name?"Hi <b>"+esc(name)+"</b> · ":"")+
     esc(state.email||$("email").value.trim()||"")+
     (pr.roles.length?"<br>"+esc(pr.roles.join(" / "))+" · 📍 "+esc(locName()):"<br>📍 "+esc(locName()))+
-    (state.mode?" · "+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto"):"");
+    (state.mode?" · "+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto"):"")+
+    (function(){var sug=emailTypoSuggestion(state.email||$("email").value.trim());return sug?'<br><span class="dash-typo">⚠️ Mail id looks like a typo — did you mean '+esc(sug)+'? Tap “Edit my details” below to fix it.</span>':""})();
 
   $("dashStats").innerHTML=
     '<div class="dash-stat"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs<br>searched</div></div>'+
-    '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅<br>Applied</div></div>'+
+    '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅ You marked<br>applied</div></div>'+
     '<div class="dash-stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting<br>for you</div></div>';
 
   /* Jarvis follow-up: manual-apply waiting crossed 20 -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
@@ -709,11 +719,13 @@ function renderDashboard(){
     else sm.style.display="none";
   }
 
-  $("appliedSummary").textContent="✅ Applied ("+appliedList.length+")";
-  $("appliedNote").textContent=appliedList.length?"":"No applications yet. Jobs you apply to will come here.";
+  $("appliedSummary").textContent="✅ You marked applied ("+appliedList.length+")";
+  $("appliedNote").textContent=appliedList.length
+    ? "These are only marked here. Company mail comes only after you submit on the company site. Marked one by mistake? Move it back to waiting."
+    : "Nothing marked yet. After you submit on a company site, tap “I applied” and it will come here.";
   $("appliedList").innerHTML=appliedList.map(function(x){
     return '<div class="applied-row"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+'</span></div>'+
-    '<button type="button" data-undo="'+x.i+'">Undo</button></div>';
+    '<button type="button" data-undo="'+x.i+'">↩ Undo — move back to waiting</button></div>';
   }).join("");
 }
 function updateShare(){
@@ -740,8 +752,10 @@ document.addEventListener("click",function(e){
   var u=e.target.closest?e.target.closest("[data-undo]"):null;
   var fa=e.target.closest?e.target.closest("[data-follow-apply]"):null;
   if(fa){state.showAllWait=true;renderDashboard();var ws=$("waitSection");if(ws)ws.scrollIntoView({behavior:"smooth",block:"start"})}
-  if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render()}
-  if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render()}
+  if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render();
+    showDashNotice("✅ <b>Marked here only.</b> Company mail comes only after you submit on the company site. Marked by mistake? Open “You marked applied” below and tap Undo.");}
+  if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render();
+    showDashNotice("↩ <b>Moved back to waiting.</b> It is in your “Waiting for you” list again.");}
 });
 var STEP_NAMES={1:"Your mail",2:"Resume",3:"Your jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
 function showStep(n){
@@ -762,11 +776,38 @@ function showStep(n){
   saveProfile(); updateFetchSummary(); renderDashboard();
   window.scrollTo(0,0);
 }
+var TYPO_DOMAINS={"gamil.com":"gmail.com","gmial.com":"gmail.com","gmal.com":"gmail.com","gmaill.com":"gmail.com","gmail.co":"gmail.com","gmail.con":"gmail.com","gmail.cm":"gmail.com","gamil.co":"gmail.com","yaho.com":"yahoo.com","yahoo.co":"yahoo.com","yahoo.con":"yahoo.com","hotmial.com":"hotmail.com","hotmail.co":"hotmail.com","outlok.com":"outlook.com","outlook.co":"outlook.com"};
+function emailTypoSuggestion(email){
+  var m=String(email||"").trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/);
+  if(!m)return "";
+  var fix=TYPO_DOMAINS[m[2]];
+  return fix?m[1]+"@"+fix:"";
+}
+var typoConfirmedFor="";
+function checkEmailTypo(){
+  var box=$("emailTypo"); if(!box)return "";
+  var sug=emailTypoSuggestion($("email").value);
+  if(!sug){box.className="typo-warn";box.innerHTML="";return ""}
+  box.className="typo-warn on";
+  box.innerHTML="⚠️ This mail id looks like a typo. Did you mean <b>"+esc(sug)+"</b>? Company and Jarvis mails will not reach the wrong mail id."+
+    '<button class="typo-fix" type="button" id="typoFixBtn">✓ Yes, fix it to '+esc(sug)+"</button>"+
+    '<p class="note" style="margin:9px 0 0">If your mail id is really correct, tap Continue again.</p>';
+  var fb=$("typoFixBtn");
+  if(fb)fb.onclick=function(){$("email").value=sug;state.email=sug;typoConfirmedFor="";checkEmailTypo();
+    $("emailMsg").textContent="Fixed ✓ Your mail id is now "+sug;saveProfile();render()};
+  return sug;
+}
 function validEmail(){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())}
-$("email").addEventListener("input",function(){state.email=$("email").value.trim();saveProfile()});
+$("email").addEventListener("input",function(){state.email=$("email").value.trim();typoConfirmedFor="";checkEmailTypo();saveProfile()});
 $("mailForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(!validEmail()){$("emailMsg").textContent="Please enter a correct mail id — e.g. you@gmail.com";$("email").focus();return}
+  var sug=checkEmailTypo();
+  if(sug&&typoConfirmedFor!==$("email").value.trim()){
+    typoConfirmedFor=$("email").value.trim();
+    $("emailMsg").textContent="Check your mail id above — tap the fix button, or tap Continue again if it is really correct.";
+    return;
+  }
   state.email=$("email").value.trim(); state.loggedIn=true; saveProfile(); render();
   if(state.editing){showStep(2);return}
   $("emailMsg").textContent="Welcome ✓ Taking you to your resume page…";
@@ -874,10 +915,11 @@ function cancelEdit(){
 }
 $("editBtn").onclick=function(){
   editSnapshot=snapshotProfile();state.editing=true;updateEditUI();
-  $("email").value=state.email;$("emailMsg").textContent="";
+  $("email").value=state.email;$("emailMsg").textContent="";typoConfirmedFor="";checkEmailTypo();
   showStep(1);
 };
 syncMode();
+checkEmailTypo();
 render();
 /* saved setup: every reopen goes to dashboard only; unfinished setup continues where it left off */
 if(state.completed&&state.email){state.loggedIn=true;$("email").value=state.email;showStep(6)}
