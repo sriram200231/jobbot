@@ -189,7 +189,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
 .dash-edit{width:100%;min-height:60px;background:var(--gold);color:#1a1200;border:0;border-radius:14px;font-size:18px;font-weight:800}
 .dash-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .dash-row2 button{min-height:52px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-weight:800}
-/* ---- Jarvis manual-apply follow-up (>20 waiting) ---- */
+/* ---- Jarvis manual-apply follow-up (20+ waiting) ---- */
 .follow-banner{background:linear-gradient(160deg,#e6242926,#f2b70514);border:2px solid var(--red);border-radius:16px;padding:20px 18px;margin:0 0 28px}
 .follow-kicker{font-family:Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:13px;font-weight:600;margin:0 0 8px}
 .follow-banner h3{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:26px;line-height:1.15;margin:0 0 10px}
@@ -305,7 +305,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
     <div class="panel" style="margin-top:16px">
       <label>Mail updates</label>
       <button class="chip on" id="mail10" type="button">✉️ Mail me every 10 hours</button>
-      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.<br>👆 <b style="color:#fff">Manual-apply follow-up:</b> if jobs waiting for your manual apply cross <b style="color:#fff">20</b>, Jarvis will follow up by mail asking you to kindly spend some time and apply.</p>
+      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.<br>👆 <b style="color:#fff">Manual-apply follow-up:</b> if jobs waiting for your manual apply reach <b style="color:#fff">20 or more</b>, Jarvis will follow up by mail asking you to kindly spend some time and apply.</p>
       <p class="note" id="modeMsg" style="margin:10px 0 0"></p>
       <div class="navrow"><button class="act" id="modeBack" data-next="3" type="button">← Back to jobs</button><button class="btn btn-red" id="finishSetup" type="button">Finish setup ✓</button><button class="act edit-cancel" data-next="6" data-cancel="1" type="button">✕ Cancel edit</button></div>
     </div>
@@ -641,7 +641,7 @@ function followUpMailText(waiting){
   var more=waiting.length>5?"\n…and "+(waiting.length-5)+" more waiting in your dashboard.":"";
   return "Subject: Jarvis follow-up 👆 "+waiting.length+" jobs are waiting for your manual apply\n\n"+
   "Hi "+name+",\n\n"+
-  "I'm Jarvis, Sriram's assistant. More than 20 jobs are waiting for your manual apply — "+waiting.length+" jobs "+locIn()+" need your tap.\n\n"+
+  "I'm Jarvis, Sriram's assistant. 20 or more jobs are waiting for your manual apply — "+waiting.length+" jobs "+locIn()+" need your tap.\n\n"+
   "Kindly spend some time and apply these jobs. You have to apply these yourself, I cannot submit them for you — please open your JobBot dashboard, tap Apply now on each job, finish on the company site, then tap “I applied”.\n\n"+
   "Waiting for you:\n"+top+more+"\n\n"+
   "Don't worry when Sriram is here — I'll keep finding jobs and following up, you just spend a little time applying.\n\n"+
@@ -680,16 +680,16 @@ function renderDashboard(){
     '<button type="button" class="dash-stat sky" data-dash-jump="manual" aria-label="Manual applied, you marked — see list"><div class="num">'+manualAppliedList.length+'</div><div class="lab">👆 Manual applied</div><div class="sub">you marked “I applied”</div></button>'+
     '<button type="button" class="dash-stat red" data-dash-jump="waiting" aria-label="Waiting for you — see list"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting for you</div><div class="sub">need your tap to apply</div></button>';
 
-  /* Jarvis follow-up: manual-apply waiting crossed 20 -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
+  /* Jarvis follow-up: manual-apply waiting reached 20+ -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
   var fuEl=$("dashFollowUp");
   if(fuEl){
-    if(waiting.length>20){
+    if(waiting.length>=20){
       var mailTo=state.email||$("email").value.trim();
       if(state.completed&&mailTo&&!state.editing){
         var prev=state.followUp;
-        if(!prev||prev.kind!=="manual_apply_over_20"||prev.waitingCount!==waiting.length||prev.mailTo!==mailTo){
-          state.followUp={kind:"manual_apply_over_20",threshold:20,waitingCount:waiting.length,mailTo:mailTo,
-            triggeredAt:(prev&&prev.kind==="manual_apply_over_20"&&prev.triggeredAt)?prev.triggeredAt:new Date().toISOString(),
+        if(!prev||prev.kind!=="manual_apply_20_plus"||prev.waitingCount!==waiting.length||prev.mailTo!==mailTo){
+          state.followUp={kind:"manual_apply_20_plus",threshold:20,waitingCount:waiting.length,mailTo:mailTo,
+            triggeredAt:(prev&&(prev.kind==="manual_apply_20_plus"||prev.kind==="manual_apply_over_20")&&prev.triggeredAt)?prev.triggeredAt:new Date().toISOString(),
             status:"pending_backend"};
           saveProfile();
         }
@@ -697,11 +697,11 @@ function renderDashboard(){
       fuEl.innerHTML='<div class="follow-banner" role="alert">'+
         '<p class="follow-kicker">🤖 Jarvis follow-up</p>'+
         '<h3>20+ jobs waiting — kindly spend some time and apply</h3>'+
-        '<p>Hi'+(name?' <b>'+esc(name)+'</b>':'')+', I’m Jarvis. <b>'+waiting.length+' jobs</b> are waiting for your manual apply. You have to apply these yourself — kindly spend some time today and clear them. Apply at least <b>'+(waiting.length-20)+'</b> to bring waiting down to 20.</p>'+
+        '<p>Hi'+(name?' <b>'+esc(name)+'</b>':'')+', I’m Jarvis. <b>'+waiting.length+' jobs</b> are waiting for your manual apply. You have to apply these yourself — kindly spend some time today and clear them. Apply at least <b>'+(waiting.length-19)+'</b> to bring waiting below 20.</p>'+
         '<button class="follow-apply" type="button" data-follow-apply="1">👆 Apply now — see all '+waiting.length+' waiting jobs</button>'+
         '<details class="follow-mail"><summary>✉️ See Jarvis follow-up mail</summary>'+
         '<pre>'+esc(followUpMailText(waiting))+'</pre>'+
-        '<p class="follow-note">Mail follow-up recorded'+(mailTo?' for <b>'+esc(mailTo)+'</b>':'')+' — <b>not sent yet</b>. Real mail will go once Sriram/Jarvis activates the mail backend and checks this trigger.</p>'+
+        '<p class="follow-note">Follow-up triggered at <b>20+ waiting</b> and recorded'+(mailTo?' for <b>'+esc(mailTo)+'</b>':'')+' — <b>mail not sent yet</b>, so you will not get it in your inbox until Sriram/Jarvis activates the mail backend and checks this trigger. This banner is your follow-up for now.</p>'+
         '</details></div>';
     }else{
       if(state.followUp&&!state.editing){state.followUp=null;saveProfile()}
@@ -893,7 +893,7 @@ function mailText(){
   (pr.skills.length?"• Your skills: "+pr.skills.join(", ")+"\n":"")+
   "• Mode: "+(state.mode==="full"?"Full auto":"Semi-auto")+"\n"+
   "• Updates: "+(state.mail10?"I will mail you every 10 hours with new "+locJobs()+" and application updates.":"10-hour mails are OFF — turn them on anytime in setup.")+"\n"+
-  "• Manual-apply follow-up: if jobs waiting for your manual apply cross 20, I will mail you a follow-up asking you to kindly spend some time and apply.\n\n"+
+  "• Manual-apply follow-up: if jobs waiting for your manual apply reach 20 or more, I will mail you a follow-up asking you to kindly spend some time and apply.\n\n"+
   modeLine+"\n\nDon't worry, this bot my boss Sriram released only for his close friends, and you're lucky to be one of them.\n\nRelax, I’m on it for you.\n\n— Jarvis\nSriram’s assistant";
 }
 function showDashNotice(html){var el=$("dashNotice");el.innerHTML=html;el.classList.add("on")}
