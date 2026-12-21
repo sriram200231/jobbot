@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>JobBot — Chennai Jobs for Friends</title>
+<title>JobBot — Jobs for Friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -186,7 +186,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
 <div class="shell">
   <div class="topbar">
     <div class="brand">JOB<span>BOT</span></div>
-    <div class="loc">📍 CHENNAI ONLY</div>
+    <div class="loc" id="topLoc">📍 CHENNAI</div>
   </div>
   <div class="progress-wrap" id="progressWrap" aria-hidden="true">
     <div class="progress-label"><span id="stepName">Your mail</span><b id="stepCount">Step 1 of 4</b></div>
@@ -197,7 +197,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
   <main class="screen" data-step="1">
     <div style="max-width:520px;margin:6vh auto 0">
       <h2 style="text-align:center" id="mailHeading">Enter your <span class="red">mail id</span></h2>
-      <p class="lede" style="text-align:center;margin-left:auto;margin-right:auto" id="mailLede">That’s it — no code, no password. Jarvis uses this mail id for your Chennai job updates.</p>
+      <p class="lede" style="text-align:center;margin-left:auto;margin-right:auto" id="mailLede">That’s it — no code, no password. Jarvis uses this mail id for your job updates, in your location.</p>
       <div class="panel">
         <form id="mailForm">
           <div class="field"><label for="email">Your mail id</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email" inputmode="email"></div>
@@ -229,19 +229,23 @@ details.applied-box[open] summary:after{content:"  ▴"}
         <div class="field"><label for="name">Your name</label><input id="name" placeholder="e.g. Arun" autocomplete="name"></div>
         <div class="field"><label for="exp">Your experience</label>
           <select id="exp"><option value="0">Fresher (0 years)</option><option value="1">1 year</option><option value="2" selected>2 years</option><option value="3">3 years</option><option value="5">5+ years</option></select></div>
-        <div class="field"><label>Job location</label><div class="fixed-loc">📍 Chennai only <span>fixed for everyone</span></div></div>
-        <div class="field"><label for="customRole">Your exact role, if not listed (optional)</label><input id="customRole" placeholder="e.g. Flutter developer, medical coder"></div>
+        <div class="field" style="grid-column:1/-1"><label for="location">Job location — your choice</label>
+          <input id="location" list="locList" value="Chennai" placeholder="Type any city, e.g. Bengaluru" autocomplete="address-level2">
+          <datalist id="locList"><option value="Chennai"></option><option value="Bengaluru"></option><option value="Hyderabad"></option><option value="Pune"></option><option value="Mumbai"></option><option value="Delhi NCR"></option><option value="Kolkata"></option><option value="Ahmedabad"></option><option value="Kochi"></option><option value="Coimbatore"></option><option value="Madurai"></option><option value="Remote / WFH"></option></datalist>
+          <div class="chips" id="locChips" style="margin-top:10px"></div>
+          <p class="note" style="margin:9px 0 0">Chennai is the default. Pick another city or Remote / WFH — your jobs and search will use your location.</p></div>
+        <div class="field" style="grid-column:1/-1"><label for="customRole">Your exact role, if not listed (optional)</label><input id="customRole" placeholder="e.g. Flutter developer, medical coder"></div>
       </div>
       <div class="field"><label>Your field — tap all that fit</label><div class="chips" id="roleChips"></div></div>
       <div class="field"><label>Your skills — tap all that fit</label><div id="skillChips"></div></div>
       <div class="match-note" id="matchNote"></div>
-      <div class="navrow"><button class="act" data-next="1" type="button">← Back</button><button class="btn btn-red" id="resumeNext" data-next="3" type="button">Fetch my Chennai jobs →</button><button class="act edit-cancel" data-next="6" data-cancel="1" type="button">✕ Cancel edit</button></div>
+      <div class="navrow"><button class="act" data-next="1" type="button">← Back</button><button class="btn btn-red" id="resumeNext" data-next="3" type="button">Fetch my jobs →</button><button class="act edit-cancel" data-next="6" data-cancel="1" type="button">✕ Cancel edit</button></div>
     </div>
   </main>
 
   <!-- SCREEN 3 : JOBS -->
   <main class="screen" data-step="3">
-    <h2 id="jobsHeading">Your Chennai jobs <span class="red">are ready</span> 🎉</h2>
+    <h2 id="jobsHeading">Your jobs <span class="red">are ready</span> 🎉</h2>
     <p class="lede">We found jobs for <b>your field</b>. Tap a job to see it, or tap <b>Next</b> below.</p>
     <div class="jobs" id="jobList"></div>
     <button class="act showall" id="showAllJobs" type="button" style="display:none">Show all jobs</button>
@@ -249,7 +253,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <summary>More jobs</summary>
       <div class="more-body">
         <div class="okbox" id="fetchSummary"></div>
-        <h3 class="sec-title" style="margin-top:0" id="searchTitle">See more Chennai jobs</h3>
+        <h3 class="sec-title" style="margin-top:0" id="searchTitle">See more jobs</h3>
         <p class="note" style="margin:0 0 13px" id="searchNote"></p>
         <div class="actions" id="searchLinks"></div>
         <div class="toolbar">
@@ -309,6 +313,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="okbox" id="dashNotice" role="status"></div>
 
       <div class="dash-stats" id="dashStats"></div>
+      <div id="dashSearch"></div>
 
       <section>
         <h3 class="dash-sec-title">👆 Waiting for you</h3>
@@ -387,15 +392,20 @@ var ROLE_KEYS={
 };
 var ROLE_LABEL={};ROLES.forEach(function(r){ROLE_LABEL[r[0]]=r[1]});
 
-var state = {skills:{}, roles:{}, filter:"all", status:{}, appliedVia:{}, justFinished:false, email:"", loggedIn:false, mode:"", mail10:true, step:1, completed:false, editing:false};
+var state = {skills:{}, roles:{}, filter:"all", status:{}, appliedVia:{}, justFinished:false, email:"", loggedIn:false, mode:"", mail10:true, step:1, completed:false, editing:false, location:"Chennai"};
 var LS_KEY="jobbot-standalone-v1";
 function $(id){return document.getElementById(id)}
+function locName(){return String(state.location||"").trim()||"Chennai"}
+function isChennaiLoc(){return /^chennai$/i.test(locName())}
+function isRemoteLoc(){return /remote|wfh|work from home/i.test(locName())}
+function locJobs(){return isRemoteLoc()?"Remote / WFH jobs":locName()+" jobs"}
+function locIn(){return isRemoteLoc()?"remote / WFH":"in "+locName()}
 function saveProfile(){
   if(state.editing)return; /* edits save only on Save & resubmit */
   try{localStorage.setItem(LS_KEY,JSON.stringify({
     name:$("name").value, exp:$("exp").value, customRole:$("customRole").value,
     roles:state.roles, skills:state.skills, resume:$("resume").value, status:state.status, appliedVia:state.appliedVia,
-    email:state.email, loggedIn:state.loggedIn, mode:state.mode, mail10:state.mail10,
+    email:state.email, loggedIn:state.loggedIn, mode:state.mode, mail10:state.mail10, location:locName(),
     step:state.step, completed:state.completed}))}catch(e){}
 }
 function loadProfile(){try{var r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -407,7 +417,7 @@ if(savedProfile){
   if(savedProfile.appliedVia)state.appliedVia=savedProfile.appliedVia;
   if(savedProfile.email)state.email=savedProfile.email;
   state.loggedIn=!!savedProfile.loggedIn; state.mode=savedProfile.mode||"";
-  state.mail10=savedProfile.mail10!==false; state.step=savedProfile.step||1; state.completed=!!savedProfile.completed;
+  state.mail10=savedProfile.mail10!==false; if(savedProfile.location)state.location=savedProfile.location; state.step=savedProfile.step||1; state.completed=!!savedProfile.completed;
   if(state.completed&&state.email)state.loggedIn=true;
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -435,6 +445,7 @@ if(savedProfile){
   if(typeof savedProfile.customRole==="string")$("customRole").value=savedProfile.customRole;
   if(typeof savedProfile.resume==="string")$("resume").value=savedProfile.resume;
   if(state.email)$("email").value=state.email;
+  $("location").value=state.location||"Chennai";
 }
 var skillChipEls={}, roleChipEls={}, manualRoles={};
 SKILL_GROUPS.forEach(function(g){
@@ -451,6 +462,18 @@ ROLES.forEach(function(r){
   b.onclick=function(){manualRoles[r[0]]=true;state.roles[r[0]]=!state.roles[r[0]];b.classList.toggle("on",state.roles[r[0]]);saveProfile();render()};
   roleChipEls[r[0]]=b;$("roleChips").appendChild(b);
 });
+var LOCS=["Chennai","Bengaluru","Hyderabad","Pune","Mumbai","Delhi NCR","Kolkata","Kochi","Coimbatore","Remote / WFH"];
+var locChipEls={};
+function syncLocChips(){LOCS.forEach(function(c){if(locChipEls[c])locChipEls[c].classList.toggle("on",locName().toLowerCase()===c.toLowerCase())});
+  var t=$("topLoc");if(t)t.textContent="📍 "+locName().toUpperCase();
+  if(!state.editing)$("resumeNext").textContent="Fetch my "+locJobs()+" →";}
+LOCS.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c==="Remote / WFH"?"🏠 "+c:"📍 "+c;
+  b.onclick=function(){state.location=c;$("location").value=c;syncLocChips();saveProfile();render()};
+  locChipEls[c]=b;$("locChips").appendChild(b);
+});
+$("location").addEventListener("input",function(){state.location=$("location").value;syncLocChips();saveProfile();render()});
+syncLocChips();
 function detectFromResume(showMsg){
   var t=$("resume").value.toLowerCase();
   if(t.replace(/[^a-z]/g,"").length<40){
@@ -510,27 +533,29 @@ function searchLinks(){
   var skills=Object.keys(state.skills).filter(function(k){return state.skills[k]}).slice(0,3);
   var query=terms.length?terms.join(" OR ")+(skills.length?" "+skills.join(" "):""):"";
   var slug=function(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")};
+  var L=locName(), remote=isRemoteLoc(), citySlug=slug(L);
   var links=[
-    ["LinkedIn jobs","https://www.linkedin.com/jobs/search/?"+(query?"keywords="+encodeURIComponent(query)+"&":"")+"location=Chennai"],
-    ["Naukri","https://www.naukri.com/"+(terms.length?slug(terms[0])+"-jobs-in-chennai":"jobs-in-chennai")],
-    ["Indeed India","https://in.indeed.com/jobs?"+(query?"q="+encodeURIComponent(query)+"&":"")+"l=Chennai"],
-    ["Google jobs search","https://www.google.com/search?q="+encodeURIComponent((terms.length?terms.join(" / ")+" jobs in Chennai":"jobs in Chennai")+(skills.length?" "+skills.join(" "):""))]
+    ["LinkedIn jobs","https://www.linkedin.com/jobs/search/?"+(query?"keywords="+encodeURIComponent(query)+"&":"")+"location="+(remote?"India&f_WT=2":encodeURIComponent(L))],
+    ["Naukri","https://www.naukri.com/"+(remote?(terms.length?slug(terms[0])+"-work-from-home-jobs":"work-from-home-jobs"):(terms.length?slug(terms[0])+"-jobs-in-"+citySlug:"jobs-in-"+citySlug))],
+    ["Indeed India","https://in.indeed.com/jobs?"+(query?"q="+encodeURIComponent(query)+"&":"")+"l="+(remote?"Remote":encodeURIComponent(L))],
+    ["Google jobs search","https://www.google.com/search?q="+encodeURIComponent((terms.length?terms.join(" / ")+" jobs "+(remote?"remote work from home India":"in "+L):(remote?"work from home jobs India":"jobs in "+L))+(skills.length?" "+skills.join(" "):""))]
   ];
-  $("searchTitle").textContent="See more Chennai jobs";
-  $("searchNote").textContent=display.length
-    ? "Tap any button to see more fresh Chennai jobs for "+display.join(" / ")+"."
-    : "Tap any button to see fresh Chennai jobs. Pick your field on the resume page for jobs that match you better.";
+  $("searchTitle").textContent="See more "+locJobs();
+  $("searchNote").textContent=(display.length
+    ? "Tap any button to see fresh "+locJobs()+" for "+display.join(" / ")+"."
+    : "Tap any button to see fresh "+locJobs()+". Pick your field on the resume page for jobs that match you better.")
+    +(isChennaiLoc()?"":" Our built-in starter list is a Chennai snapshot, so for "+L+" these live search buttons are the main path.");
   $("searchLinks").innerHTML=links.map(function(l){return '<a class="act" target="_blank" rel="noopener" href="'+esc(l[1])+'">'+esc(l[0])+' ↗</a>'}).join("");
-  return {roles:display,custom:custom,picked:picked};
+  return {roles:display,custom:custom,picked:picked,links:links};
 }
 function render(){
   var q=$("search").value.trim().toLowerCase(), sort=$("sort").value;
   var prof=searchLinks();
-  $("jobsHeading").innerHTML='Your Chennai jobs <span class="red">are ready</span> 🎉';
+  $("jobsHeading").innerHTML='Your '+esc(locJobs())+' <span class="red">are ready</span> 🎉';
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
   var pickedCatalog=pickedRoles.filter(function(k){return CATALOG_ROLES[k]});
   var customCatalog=/embedded|firmware|\bqa\b|quality|test/i.test(prof.custom||"");
-  var list=JOBS.map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
+  var list=(isChennaiLoc()?JOBS:[]).map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
     var j=x.j;
     if(state.filter==="fresh"){var m=minExp(j);if(!(m!==null&&m<=1))return false}
     else if(state.filter==="saved"||state.filter==="applied"){if(state.status[x.i]!==state.filter)return false}
@@ -551,15 +576,15 @@ function render(){
   var best=list.length&&list[0].score!==null?list[0]:null;
   var hasNonCatalog=pickedRoles.some(function(k){return !CATALOG_ROLES[k]})||!!prof.custom;
   $("matchNote").textContent = !picked.length&&!pickedRoles.length&&!prof.custom
-    ? "📍 Chennai only. Pick your field above — or paste your resume — then tap the button below to see your jobs."
-    : "✓ Ready: "+(prof.roles.length?prof.roles.join(" / "):"your field")+" jobs in Chennai"+(best&&best.score!==null?". Best match for you: "+best.score+"%":"")+". Tap below to see them.";
+    ? "📍 "+locName()+" — your choice. Pick your field above — or paste your resume — then tap the button below to see your jobs."
+    : "✓ Ready: "+(prof.roles.length?prof.roles.join(" / "):"your field")+" jobs "+locIn()+(best&&best.score!==null?". Best match for you: "+best.score+"%":"")+". Tap below to see them.";
   var showAll=state.showAllJobs||!!q||state.filter!=="all";
   var visible=showAll?list:list.slice(0,6);
   var sa=$("showAllJobs");
   if(sa){sa.style.display=(!showAll&&list.length>6)?"flex":"none";sa.textContent="Show all "+list.length+" jobs";}
   if(!list.length){
     $("moreJobs").open=true;
-    $("jobList").innerHTML='<div class="empty" style="grid-column:1/-1">Tap a button below to see fresh Chennai jobs for '+esc(prof.roles.join(" / ")||"your field")+' 👇</div>';
+    $("jobList").innerHTML='<div class="empty" style="grid-column:1/-1">Tap a button below to see fresh '+esc(locJobs())+' for '+esc(prof.roles.join(" / ")||"your field")+' 👇'+(isChennaiLoc()?'':'<br><span style="font-size:14px">Our built-in starter list is a Chennai snapshot — live search is the main path for '+esc(locName())+'.</span>')+'</div>';
   }
   else $("jobList").innerHTML=visible.map(function(x){
     var j=x.j;
@@ -577,20 +602,21 @@ function renderDashboard(){
   var pr=profileLine();
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
   var pickedCatalog=pickedRoles.filter(function(k){return CATALOG_ROLES[k]});
-  var matched=JOBS.map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
+  var catalogMatched=JOBS.map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
     if(pickedCatalog.length)return pickedCatalog.indexOf(x.j.role_type)>-1;
     if(pickedRoles.length)return false;
     return true;
   }).sort(function(a,b){return (b.score||0)-(a.score||0)});
+  var matched=isChennaiLoc()?catalogMatched:[];
   /* honest counts: applied only when marked/confirmed, never faked */
-  var appliedList=matched.filter(function(x){return state.status[x.i]==="applied"});
+  var appliedList=catalogMatched.filter(function(x){return state.status[x.i]==="applied"});
   var waiting=matched.filter(function(x){return state.status[x.i]!=="applied"&&(state.mode!=="full"||x.j.apply_channel!=="auto")});
   var autoQueue=matched.filter(function(x){return state.status[x.i]!=="applied"&&state.mode==="full"&&x.j.apply_channel==="auto"});
 
   var name=$("name").value.trim();
   $("dashSub").innerHTML=(name?"Hi <b>"+esc(name)+"</b> · ":"")+
     esc(state.email||$("email").value.trim()||"")+
-    (pr.roles.length?"<br>"+esc(pr.roles.join(" / "))+" · 📍 Chennai":"<br>📍 Chennai")+
+    (pr.roles.length?"<br>"+esc(pr.roles.join(" / "))+" · 📍 "+esc(locName()):"<br>📍 "+esc(locName()))+
     (state.mode?" · "+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto"):"");
 
   $("dashStats").innerHTML=
@@ -598,7 +624,17 @@ function renderDashboard(){
     '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅<br>Applied</div></div>'+
     '<div class="dash-stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting<br>for you</div></div>';
 
-  $("waitNote").textContent=waiting.length
+  var ds=$("dashSearch");
+  if(ds){
+    if(isChennaiLoc())ds.innerHTML="";
+    else{
+      var sl=searchLinks();
+      ds.innerHTML='<h3 class="dash-sec-title">🔍 Find '+esc(locJobs())+'</h3>'+
+      '<p class="dash-sec-note">Our built-in starter list is a Chennai snapshot, so for '+esc(locName())+' tap a button below to see fresh jobs for your field.</p>'+
+      '<div class="actions" style="margin-bottom:28px">'+sl.links.map(function(l){return '<a class="act" target="_blank" rel="noopener" href="'+esc(l[1])+'">'+esc(l[0])+' ↗</a>'}).join("")+'</div>';
+    }
+  }
+  $("waitNote").textContent=!isChennaiLoc()?"":waiting.length
     ? "Tap Apply, finish on the company site, then tap “I applied”."
     : (autoQueue.length?"🤖 "+autoQueue.length+" safe job"+(autoQueue.length>1?"s are":" is")+" ready for auto-apply. Nothing needs your tap.":"");
   var showAll=!!state.showAllWait;
@@ -609,7 +645,7 @@ function renderDashboard(){
     '<p class="meta2">📍 Chennai'+(x.score!==null?' · '+x.score+'% match for you':'')+'</p>'+
     '<a class="wait-apply" href="'+esc(x.j.url)+'" target="_blank" rel="noopener">Apply now ↗</a>'+
     '<button class="wait-done" type="button" data-mark="'+x.i+'">✓ I applied</button></article>';
-  }).join(""):'<div class="wait-empty">🎉 Nothing waiting.<br>You are all done.</div>';
+  }).join(""):(isChennaiLoc()?'<div class="wait-empty">🎉 Nothing waiting.<br>You are all done.</div>':'<div class="wait-empty">Use the search buttons above to find '+esc(locJobs())+'.</div>');
   var sm=$("showMoreWait");
   if(sm){
     if(waiting.length>5){sm.style.display="block";sm.textContent=showAll?"Show less":"Show all "+waiting.length+" waiting jobs";}
@@ -626,7 +662,7 @@ function renderDashboard(){
 function updateShare(){
   if(!$("shareText"))return;
   var name=$("name").value.trim();
-  $("shareText").textContent="Hi! Sriram made JobBot only for friends — Chennai jobs only. Enter your mail, upload your resume, Jarvis fetches jobs for your field and helps you apply (Full auto / Semi-auto). Try it: [paste this page link here]"+(name?"\n— "+name:"");
+  $("shareText").textContent="Hi! Sriram made JobBot only for friends. Enter your mail, upload your resume, pick your location, Jarvis fetches jobs for your field and helps you apply (Full auto / Semi-auto). Try it: [paste this page link here]"+(name?"\n— "+name:"");
 }
 $("name").addEventListener("input",function(){saveProfile();updateShare()});
 if($("copyShare"))$("copyShare").onclick=function(){
@@ -648,7 +684,7 @@ document.addEventListener("click",function(e){
   if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render()}
   if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render()}
 });
-var STEP_NAMES={1:"Your mail",2:"Resume",3:"Chennai jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
+var STEP_NAMES={1:"Your mail",2:"Resume",3:"Your jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
 function showStep(n){
   /* once setup is saved, reopening/navigation lands on dashboard only (Edit is the way back) */
   if(state.completed&&state.loggedIn&&state.email&&!state.editing&&(n===1||n===2||n===4||(n===5&&!state.justFinished)))n=6;
@@ -695,7 +731,7 @@ function profileLine(){
 }
 function updateFetchSummary(){
   var el=$("fetchSummary"); if(!el)return; var pr=profileLine();
-  el.innerHTML="<b>📍 Chennai only</b> · "+(pr.roles.length?esc(pr.roles.join(" / ")):"pick your field on page 2")+
+  el.innerHTML="<b>📍 "+esc(locName())+"</b> · "+(pr.roles.length?esc(pr.roles.join(" / ")):"pick your field on page 2")+(isChennaiLoc()?"":"<br>Built-in starter list is a Chennai snapshot — the live search buttons below are the main path for "+esc(locName())+".")+
     (pr.skills.length?"<br>Skills: "+esc(pr.skills.join(", ")):"")+
     "<br>"+esc($("exp").selectedOptions[0].textContent);
 }
@@ -717,10 +753,10 @@ function mailText(){
   "Hi "+name+",\n\n"+
   "Don’t worry when Sriram is here. I’m Jarvis, Sriram’s assistant, and from now I will take care of applying jobs for you.\n\n"+
   "Your setup:\n• Mail: "+(state.email||$("email").value.trim())+"\n"+
-  "• Location: Chennai only\n• Your field: "+(pr.roles.join(" / ")||"to be confirmed from your resume")+"\n"+
+  "• Location: "+locName()+"\n• Your field: "+(pr.roles.join(" / ")||"to be confirmed from your resume")+"\n"+
   (pr.skills.length?"• Your skills: "+pr.skills.join(", ")+"\n":"")+
   "• Mode: "+(state.mode==="full"?"Full auto":"Semi-auto")+"\n"+
-  "• Updates: "+(state.mail10?"I will mail you every 10 hours with new Chennai jobs and application updates.":"10-hour mails are OFF — turn them on anytime in setup.")+"\n\n"+
+  "• Updates: "+(state.mail10?"I will mail you every 10 hours with new "+locJobs()+" and application updates.":"10-hour mails are OFF — turn them on anytime in setup.")+"\n\n"+
   modeLine+"\n\nDon't worry, this bot my boss Sriram released only for his close friends, and you're lucky to be one of them.\n\nRelax, I’m on it for you.\n\n— Jarvis\nSriram’s assistant";
 }
 function showDashNotice(html){var el=$("dashNotice");el.innerHTML=html;el.classList.add("on")}
@@ -732,7 +768,7 @@ $("finishSetup").onclick=function(){
   state.editing=false; editSnapshot=null; updateEditUI(); saveProfile(); render();
   var pr=profileLine();
   $("tickHeading").innerHTML=wasEditing?'Details <span style="color:var(--green)">updated!</span>':'Setup <span style="color:var(--green)">complete!</span>';
-  $("tickChips").innerHTML='<span>📍 Chennai only</span><span>'+esc(pr.roles.join(" / ")||"Your field")+'</span><span>'+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto")+'</span><span>✉️ '+esc(state.email)+'</span>'+(state.mail10?'<span>Mail every 10 hours</span>':'');
+  $("tickChips").innerHTML='<span>📍 '+esc(locName())+'</span><span>'+esc(pr.roles.join(" / ")||"Your field")+'</span><span>'+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto")+'</span><span>✉️ '+esc(state.email)+'</span>'+(state.mail10?'<span>Mail every 10 hours</span>':'');
   $("tickMail").innerHTML="✉️ <b>About your setup mail:</b> it has <b>not been sent yet</b> — this page cannot send mail on its own. Sriram/Jarvis still has to activate mail sending, then your completion mail and 10-hour updates will come to <b>"+esc(state.email)+"</b>. Your setup is saved, and your dashboard already shows your jobs.";
   state.justFinished=true;
   showStep(5);
@@ -740,7 +776,7 @@ $("finishSetup").onclick=function(){
 $("goDash").onclick=function(){state.justFinished=false;$("dashNotice").classList.remove("on");showStep(6)};
 if($("clearData"))$("clearData").onclick=function(){
   try{localStorage.removeItem(LS_KEY)}catch(e){}
-  state.skills={};state.roles={};state.status={};state.appliedVia={};state.justFinished=false;manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.completed=false;state.editing=false;editSnapshot=null;updateEditUI();
+  state.skills={};state.roles={};state.status={};state.appliedVia={};state.justFinished=false;manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.location="Chennai";$("location").value="Chennai";syncLocChips();state.completed=false;state.editing=false;editSnapshot=null;updateEditUI();
   $("email").value="";$("emailMsg").textContent="";
   $("name").value="";$("exp").value="2";$("customRole").value="";$("resume").value="";$("detectMsg").textContent="";$("fileMsg").textContent="";
   Object.keys(skillChipEls).forEach(function(k){skillChipEls[k].classList.remove("on")});
@@ -756,21 +792,21 @@ var editSnapshot=null;
 function updateEditUI(){
   document.body.classList.toggle("editing",state.editing);
   $("mailHeading").innerHTML=state.editing?'Edit your <span class="red">mail id</span>':'Enter your <span class="red">mail id</span>';
-  $("mailLede").textContent=state.editing?"Change your mail id if you want, then continue. Nothing is saved until you tap Save & resubmit.":"That’s it — no code, no password. Jarvis uses this mail id for your Chennai job updates.";
+  $("mailLede").textContent=state.editing?"Change your mail id if you want, then continue. Nothing is saved until you tap Save & resubmit.":"That’s it — no code, no password. Jarvis uses this mail id for your job updates, in your location.";
   $("continueBtn").textContent=state.editing?"Continue to resume →":"Continue →";
-  $("resumeNext").textContent=state.editing?"Next: mode & mails →":"Fetch my Chennai jobs →";
+  $("resumeNext").textContent=state.editing?"Next: mode & mails →":"Fetch my "+locJobs()+" →";
   $("modeBack").textContent=state.editing?"← Back to resume":"← Back to jobs";
   $("finishSetup").textContent=state.editing?"Save & resubmit ✓":"Finish setup ✓";
 }
 function snapshotProfile(){
   return JSON.stringify({name:$("name").value,exp:$("exp").value,customRole:$("customRole").value,resume:$("resume").value,
-    email:state.email,roles:state.roles,skills:state.skills,mode:state.mode,mail10:state.mail10});
+    email:state.email,roles:state.roles,skills:state.skills,mode:state.mode,mail10:state.mail10,location:state.location});
 }
 function cancelEdit(){
   if(editSnapshot){
     var s=JSON.parse(editSnapshot);
     $("name").value=s.name;$("exp").value=s.exp;$("customRole").value=s.customRole;$("resume").value=s.resume;
-    state.email=s.email;$("email").value=s.email;state.roles=s.roles;state.skills=s.skills;state.mode=s.mode;state.mail10=s.mail10;
+    state.email=s.email;$("email").value=s.email;state.roles=s.roles;state.skills=s.skills;state.mode=s.mode;state.mail10=s.mail10;state.location=s.location||"Chennai";$("location").value=state.location;syncLocChips();
     Object.keys(skillChipEls).forEach(function(k){skillChipEls[k].classList.toggle("on",!!state.skills[k])});
     Object.keys(roleChipEls).forEach(function(k){roleChipEls[k].classList.toggle("on",!!state.roles[k])});
   }
