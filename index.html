@@ -58,8 +58,6 @@ textarea{min-height:110px;resize:vertical}
 .note{color:var(--mut);font-size:13.5px;line-height:1.6}
 .notice{background:#f2b70514;border:1.5px solid #f2b70555;padding:12px 14px;line-height:1.55;font-size:14px;margin-top:12px}
 .okbox{background:#35d07f14;border:1.5px solid #35d07f55;padding:12px 14px;line-height:1.6;font-size:14.5px;margin-bottom:16px}
-.otp-row{display:grid;grid-template-columns:1fr auto;gap:10px}
-#otp{font-size:22px;letter-spacing:.35em;text-align:center;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:8px 12px;font-size:14px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;transform:skewX(-6deg)}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -105,7 +103,7 @@ textarea{min-height:110px;resize:vertical}
 .dash-job b{display:block;line-height:1.35}.dash-job span{color:var(--mut);font-size:13px;font-weight:700}
 .dash-job em{font-style:normal;font-family:Oswald,sans-serif;color:var(--gold);white-space:nowrap}
 .foot{margin-top:26px;text-align:center;color:#6f6a5e;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar,.otp-row{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}}
+@media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -116,24 +114,21 @@ textarea{min-height:110px;resize:vertical}
     <div class="loc">📍 CHENNAI ONLY</div>
   </div>
   <div class="progress-wrap" aria-hidden="true">
-    <div class="progress-label"><span id="stepName">Mail + OTP</span><b id="stepCount">Step 1 of 4</b></div>
+    <div class="progress-label"><span id="stepName">Your mail</span><b id="stepCount">Step 1 of 4</b></div>
     <div class="progress"><div class="seg" data-seg="1"></div><div class="seg" data-seg="2"></div><div class="seg" data-seg="3"></div><div class="seg" data-seg="4"></div></div>
   </div>
 
-  <!-- SCREEN 1 : MAIL + OTP ONLY -->
+  <!-- SCREEN 1 : MAIL ONLY -->
   <main class="screen" data-step="1">
     <div style="max-width:520px;margin:6vh auto 0">
       <h2 style="text-align:center">Enter your <span class="red">mail id</span></h2>
+      <p class="lede" style="text-align:center;margin-left:auto;margin-right:auto">That’s it — no code, no password. Jarvis uses this mail id for your Chennai job updates.</p>
       <div class="panel">
-        <div class="field"><label for="email">Your mail id</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email"></div>
-        <button class="btn btn-red btn-block" id="sendOtp" type="button">Send OTP →</button>
-        <div id="otpArea" style="display:none;margin-top:18px">
-          <label for="otp">Enter the OTP</label>
-          <div class="otp-row"><input id="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code"><button class="act" id="verifyOtp" type="button">Verify OTP</button></div>
-          <div class="notice" id="otpNotice"></div>
-        </div>
-        <p class="note" id="emailMsg" style="margin:12px 0 0"></p>
-        <div class="navrow" id="continueRow" style="display:none"><button class="btn btn-gold" data-next="2" type="button">Next: Resume →</button></div>
+        <form id="mailForm">
+          <div class="field"><label for="email">Your mail id</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email" inputmode="email"></div>
+          <button class="btn btn-red btn-block" id="continueBtn" type="submit">Continue →</button>
+        </form>
+        <p class="note" id="emailMsg" style="margin:12px 0 0" role="status"></p>
       </div>
     </div>
   </main>
@@ -203,7 +198,7 @@ textarea{min-height:110px;resize:vertical}
     <div class="panel" style="margin-top:16px">
       <label>Mail updates</label>
       <button class="chip on" id="mail10" type="button">✉️ Mail me every 10 hours</button>
-      <p class="note" style="margin:10px 0 0">Saved with your setup. Your OTP login is real (Supabase). Real 10-hour update mails start once Sriram finishes the free custom mail (SMTP) setup in Supabase.</p>
+      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.</p>
       <p class="note" id="modeMsg" style="margin:10px 0 0"></p>
       <div class="navrow"><button class="act" data-next="3" type="button">← Back to jobs</button><button class="btn btn-red" id="finishSetup" type="button">Finish setup ✓</button></div>
     </div>
@@ -213,7 +208,7 @@ textarea{min-height:110px;resize:vertical}
   <main class="screen" data-step="5">
     <p class="kicker">Mission accepted 🎉</p>
     <h2>Setup <span class="red">complete!</span></h2>
-    <p class="lede">Don’t worry when Sriram is here. This is your setup completion mail — it will be sent to your verified mail id once Sriram finishes the free custom mail (SMTP) setup. Your setup is saved meanwhile.</p>
+    <p class="lede">Don’t worry when Sriram is here. This is your setup completion mail — it will be sent to your mail id once Sriram activates the mail backend. No mail has been sent yet; your setup is saved on this device meanwhile.</p>
     <div class="mailprev" id="mailPreview"></div>
     <div class="navrow"><button class="btn btn-red" data-next="6" type="button">Open my dashboard</button><button class="act" data-next="3" type="button">See my Chennai jobs</button><button class="act" data-next="4" type="button">Change mode</button></div>
     <div class="panel" style="margin-top:22px">
@@ -244,7 +239,7 @@ textarea{min-height:110px;resize:vertical}
         <button class="act" data-next="2" type="button">Edit resume</button>
         <button class="act" data-next="5" type="button">← Setup complete</button>
       </div>
-      <p class="note" style="margin:16px 0 0">Logged in on this device — next time you open this link, you come straight to this dashboard, no OTP again.</p>
+      <p class="note" style="margin:16px 0 0">Remembered on this device — next time you open this link, you come straight to this dashboard, no mail entry again.</p>
       <div class="actions" style="margin-top:10px"><button class="act" id="logoutBtn" type="button">Logout / switch mail</button></div>
     </div>
   </main>
@@ -301,21 +296,14 @@ var ROLE_KEYS={
 };
 var ROLE_LABEL={};ROLES.forEach(function(r){ROLE_LABEL[r[0]]=r[1]});
 
-var SUPABASE_URL="https://inzmtanborrmgjpzpqgz.supabase.co";
-var SUPABASE_KEY="sb_publishable_edUIapan9pF29ADTLNF8vg_eEEQ1iL-";
-var SESSION_KEY="jobbot-supabase-session-v1";
-var state = {skills:{}, roles:{}, filter:"all", status:{}, email:"", otpPending:false, mode:"", mail10:true, step:1, completed:false, session:null};
-function loadSession(){try{var r=localStorage.getItem(SESSION_KEY);return r?JSON.parse(r):null}catch(e){return null}}
-function saveSession(sess){state.session=sess;try{if(sess)localStorage.setItem(SESSION_KEY,JSON.stringify(sess));else localStorage.removeItem(SESSION_KEY)}catch(e){}}
-state.session=loadSession();
-if(state.session&&state.session.email)state.email=state.session.email;
+var state = {skills:{}, roles:{}, filter:"all", status:{}, email:"", loggedIn:false, mode:"", mail10:true, step:1, completed:false};
 var LS_KEY="jobbot-standalone-v1";
 function $(id){return document.getElementById(id)}
 function saveProfile(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({
     name:$("name").value, exp:$("exp").value, customRole:$("customRole").value,
     roles:state.roles, skills:state.skills, resume:$("resume").value, status:state.status,
-    email:state.email, otpPending:state.otpPending, mode:state.mode, mail10:state.mail10,
+    email:state.email, loggedIn:state.loggedIn, mode:state.mode, mail10:state.mail10,
     step:state.step, completed:state.completed}))}catch(e){}
 }
 function loadProfile(){try{var r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -325,8 +313,9 @@ if(savedProfile){
   if(savedProfile.roles)state.roles=savedProfile.roles;
   if(savedProfile.status)state.status=savedProfile.status;
   if(savedProfile.email)state.email=savedProfile.email;
-  state.otpPending=!!savedProfile.otpPending; state.mode=savedProfile.mode||"";
+  state.loggedIn=!!savedProfile.loggedIn; state.mode=savedProfile.mode||"";
   state.mail10=savedProfile.mail10!==false; state.step=savedProfile.step||1; state.completed=!!savedProfile.completed;
+  if(state.completed&&state.email)state.loggedIn=true;
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function jobSkills(j){try{return JSON.parse(j.skills||"[]")}catch(e){return[]}}
@@ -513,7 +502,7 @@ function renderDashboard(){
   }).sort(function(a,b){return (b.score||0)-(a.score||0)});
   var next=new Date(Date.now()+10*60*60*1000);
   var items=[
-    ["Your mail", esc(state.email||$("email").value.trim()||"—")+"<br><span style='color:var(--mut);font-size:13px'>"+(state.session?"verified ✓ · logged in":"not verified yet")+"</span>"],
+    ["Your mail", esc(state.email||$("email").value.trim()||"—")+"<br><span style='color:var(--mut);font-size:13px'>"+(state.loggedIn?"remembered on this device ✓":"not entered yet")+"</span>"],
     ["Your field", esc(pr.roles.join(" / ")||"Pick on resume page")],
     ["Location", "📍 Chennai only"],
     ["Mode", state.mode==="full"?"🤖 Full auto":state.mode==="semi"?"👆 Semi-auto":"Not chosen yet"],
@@ -548,7 +537,7 @@ $("downloadTracker").onclick=function(){
   a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));
   a.download="jobbot-tracker.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 };
-var STEP_NAMES={1:"Mail + OTP",2:"Resume",3:"Chennai jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
+var STEP_NAMES={1:"Your mail",2:"Resume",3:"Chennai jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
 function showStep(n){
   state.step=n;
   Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(el){el.classList.toggle("on",+el.dataset.step===n)});
@@ -564,60 +553,17 @@ function showStep(n){
 }
 function validEmail(){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("email").value.trim())}
 $("email").addEventListener("input",function(){state.email=$("email").value.trim();saveProfile()});
-function sbHeaders(extra){var h={"apikey":SUPABASE_KEY,"Content-Type":"application/json"};if(extra)for(var k in extra)h[k]=extra[k];return h}
-function sbError(data,status){
-  var msg=(data&&(data.msg||data.message||data.error_description||data.error||data.code))||("Request failed ("+status+")");
-  var low=String(msg).toLowerCase();
-  if(low.indexOf("rate limit")>-1||status===429)return "Mail rate limit reached — Supabase free built-in mail allows very few mails per hour and only to project-team addresses. Sriram: configure free custom SMTP in Supabase (Authentication → SMTP Settings) so OTP reaches friends. ("+msg+")";
-  if(low.indexOf("smtp")>-1||low.indexOf("sending")>-1||low.indexOf("email")>-1&&low.indexOf("confirm")>-1)return "Supabase could not send the mail — custom SMTP is probably not configured yet. Sriram: add free custom SMTP in Supabase and make sure the OTP email template contains the {{ .Token }} code. ("+msg+")";
-  if(low.indexOf("expired")>-1||low.indexOf("invalid")>-1)return "That OTP is wrong or expired — check the latest mail and try again, or tap Send OTP for a fresh code. ("+msg+")";
-  if(low.indexOf("signups not allowed")>-1||low.indexOf("signup")>-1)return "New sign-ups are disabled in Supabase Auth settings — Sriram: enable email sign-ups. ("+msg+")";
-  return String(msg);
-}
-function otpNoticeHtml(){
-  return "<b>OTP sent to "+esc(state.email)+" ✓</b><br>Check your <b>inbox and spam/junk</b> folder — the mail has a 6-digit code. Enter it above and tap Verify. Code expires soon; if no mail in 2 minutes, tap Send OTP again.";
-}
-$("sendOtp").onclick=function(){
-  if(!validEmail()){$("emailMsg").textContent="Please enter a correct mail id first — e.g. you@gmail.com";$("email").focus();return}
-  state.email=$("email").value.trim(); saveProfile();
-  var btn=$("sendOtp"); btn.disabled=true; btn.textContent="Sending OTP…";
-  $("emailMsg").textContent="Sending OTP to "+state.email+"…";
-  fetch(SUPABASE_URL+"/auth/v1/otp",{method:"POST",headers:sbHeaders(),body:JSON.stringify({email:state.email,create_user:true})})
-  .then(function(r){return r.json().catch(function(){return{}}).then(function(data){return{ok:r.ok,status:r.status,data:data}})})
-  .then(function(res){
-    btn.disabled=false; btn.textContent="Send OTP again →";
-    if(!res.ok){state.otpPending=false;saveProfile();$("emailMsg").textContent="❌ "+sbError(res.data,res.status);return}
-    state.otpPending=true; saveProfile();
-    $("otpArea").style.display="block";
-    $("otpNotice").innerHTML=otpNoticeHtml();
-    $("emailMsg").textContent="OTP sent ✓ Check inbox + spam, enter the 6-digit code.";
-    $("otp").focus();
-  })
-  .catch(function(){btn.disabled=false;btn.textContent="Send OTP →";$("emailMsg").textContent="❌ Network error — could not reach Supabase. Check your internet and try again."});
-};
-$("verifyOtp").onclick=function(){
-  var code=$("otp").value.trim();
-  if(!state.otpPending){$("emailMsg").textContent="Tap Send OTP first.";return}
-  if(!/^\d{6}$/.test(code)){$("emailMsg").textContent="Enter the 6-digit OTP from your mail.";$("otp").focus();return}
-  var btn=$("verifyOtp"); btn.disabled=true; btn.textContent="Verifying…";
-  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:sbHeaders(),body:JSON.stringify({type:"email",email:state.email,token:code})})
-  .then(function(r){return r.json().catch(function(){return{}}).then(function(data){return{ok:r.ok,status:r.status,data:data}})})
-  .then(function(res){
-    btn.disabled=false; btn.textContent="Verify OTP";
-    if(!res.ok||!res.data.access_token){$("emailMsg").textContent="❌ "+sbError(res.data,res.status);return}
-    saveSession({access_token:res.data.access_token,refresh_token:res.data.refresh_token||"",email:(res.data.user&&res.data.user.email)||state.email,expires_at:res.data.expires_at||(Math.floor(Date.now()/1000)+(res.data.expires_in||3600))});
-    state.email=state.session.email; state.otpPending=false; saveProfile();
-    $("emailMsg").textContent="Verified ✓ Welcome! Taking you to the next page…";
-    $("otpNotice").innerHTML="<b>Mail verified ✓</b> You are logged in — next time you open this link, you go straight to your dashboard, no OTP again.";
-    render();
-    setTimeout(function(){if(state.completed&&state.mode){$("mailPreview").textContent=mailText();showStep(6)}else showStep(2)},700);
-  })
-  .catch(function(){btn.disabled=false;btn.textContent="Verify OTP";$("emailMsg").textContent="❌ Network error — could not reach Supabase. Check your internet and try again."});
-};
+$("mailForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!validEmail()){$("emailMsg").textContent="Please enter a correct mail id — e.g. you@gmail.com";$("email").focus();return}
+  state.email=$("email").value.trim(); state.loggedIn=true; saveProfile(); render();
+  $("emailMsg").textContent="Welcome ✓ Taking you to your resume page…";
+  if(state.completed&&state.mode){$("mailPreview").textContent=mailText();showStep(6)}else showStep(2);
+});
 Array.prototype.forEach.call(document.querySelectorAll("[data-next]"),function(b){
   b.onclick=function(){
     var n=+b.dataset.next;
-    if(n===2&&state.step===1&&!state.session){$("emailMsg").textContent="Enter your mail id, tap Send OTP, and verify the code first — then Jarvis takes you to the resume page.";$("email").focus();return}
+    if(n===2&&state.step===1&&!state.loggedIn){$("emailMsg").textContent="Enter your mail id and tap Continue first — then Jarvis takes you to the resume page.";$("email").focus();return}
     showStep(n);
   };
 });
@@ -650,7 +596,7 @@ function mailText(){
   return "Subject: Setup complete ✅ Don’t worry when Sriram is here\n\n"+
   "Hi "+name+",\n\n"+
   "Don’t worry when Sriram is here. I’m Jarvis, Sriram’s assistant, and from now I will take care of applying jobs for you.\n\n"+
-  "Your setup:\n• Mail: "+(state.email||$("email").value.trim())+" (verified ✓)\n"+
+  "Your setup:\n• Mail: "+(state.email||$("email").value.trim())+"\n"+
   "• Location: Chennai only\n• Your field: "+(pr.roles.join(" / ")||"to be confirmed from your resume")+"\n"+
   (pr.skills.length?"• Your skills: "+pr.skills.join(", ")+"\n":"")+
   "• Mode: "+(state.mode==="full"?"Full auto":"Semi-auto")+"\n"+
@@ -659,50 +605,29 @@ function mailText(){
 }
 $("finishSetup").onclick=function(){
   if(!state.mode){$("modeMsg").textContent="Please choose Full auto or Semi-auto first.";return}
-  if(!state.session){showStep(1);$("emailMsg").textContent="Verify your mail id with OTP first — your completion mail goes there.";return}
+  if(!state.loggedIn||!state.email){showStep(1);$("emailMsg").textContent="Enter your mail id first — your completion mail will go there once the mail backend is active.";return}
   state.completed=true; state.email=$("email").value.trim(); saveProfile();
   $("mailPreview").textContent=mailText();
   showStep(5);
 };
 $("clearData").onclick=function(){
-  try{localStorage.removeItem(LS_KEY)}catch(e){} saveSession(null);
-  state.skills={};state.roles={};state.status={};manualRoles={};state.email="";state.otpPending=false;state.mode="";state.mail10=true;state.completed=false;
-  $("email").value="";$("otp").value="";$("otpArea").style.display="none";$("continueRow").style.display="none";$("emailMsg").textContent="";
+  try{localStorage.removeItem(LS_KEY)}catch(e){}
+  state.skills={};state.roles={};state.status={};manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.completed=false;
+  $("email").value="";$("emailMsg").textContent="";
   $("name").value="";$("exp").value="2";$("customRole").value="";$("resume").value="";$("detectMsg").textContent="";$("fileMsg").textContent="";
   Object.keys(skillChipEls).forEach(function(k){skillChipEls[k].classList.remove("on")});
   Object.keys(roleChipEls).forEach(function(k){roleChipEls[k].classList.remove("on")});
   syncMode();render();showStep(1);
 };
 $("logoutBtn").onclick=function(){
-  if(state.session&&state.session.access_token){
-    fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:sbHeaders({Authorization:"Bearer "+state.session.access_token})}).catch(function(){});
-  }
-  saveSession(null);
-  state.otpPending=false; state.email=""; state.step=1;
-  $("email").value=""; $("otp").value=""; $("otpArea").style.display="none"; $("continueRow").style.display="none"; $("emailMsg").textContent="Logged out. Enter a mail id to log in again.";
-  $("sendOtp").textContent="Send OTP →";
+  state.loggedIn=false; state.email=""; state.step=1;
+  $("email").value=""; $("emailMsg").textContent="Logged out. Enter a mail id to continue again.";
   saveProfile(); render(); showStep(1);
 };
 syncMode();
 render();
-if(state.otpPending&&!state.session){$("otpArea").style.display="block";$("otpNotice").innerHTML="<b>OTP was sent to "+esc(state.email)+".</b><br>Check inbox + spam and enter the code, or tap Send OTP again for a fresh code.";$("sendOtp").textContent="Send OTP again →"}
-function goLoggedIn(){if(state.session&&state.session.email){state.email=state.session.email;$("email").value=state.email}$("mailPreview").textContent=mailText();showStep(6)}
-/* remembered Supabase session: reopening goes straight to dashboard, no OTP again */
-if(state.session&&state.session.access_token){
-  if(!state.session.expires_at||state.session.expires_at>Math.floor(Date.now()/1000)+30){goLoggedIn()}
-  else if(state.session.refresh_token){
-    showStep(1);$("emailMsg").textContent="Welcome back — checking your login…";
-    fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:sbHeaders(),body:JSON.stringify({refresh_token:state.session.refresh_token})})
-    .then(function(r){return r.json().catch(function(){return{}}).then(function(data){return{ok:r.ok,data:data}})})
-    .then(function(res){
-      if(res.ok&&res.data.access_token){
-        saveSession({access_token:res.data.access_token,refresh_token:res.data.refresh_token||state.session.refresh_token,email:(res.data.user&&res.data.user.email)||state.email,expires_at:res.data.expires_at||(Math.floor(Date.now()/1000)+(res.data.expires_in||3600))});
-        state.email=state.session.email;saveProfile();render();goLoggedIn();
-      }else{saveSession(null);$("emailMsg").textContent="Your login expired — enter your mail id and verify OTP again.";showStep(1)}
-    })
-    .catch(function(){goLoggedIn()});
-  }else{saveSession(null);showStep(1)}
-}
+/* remembered mail: reopening goes straight to dashboard */
+if(state.loggedIn&&state.email){$("email").value=state.email;$("mailPreview").textContent=mailText();showStep(6)}
 else showStep(1);
 </script>
 </body>
