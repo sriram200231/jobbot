@@ -177,7 +177,21 @@ details.applied-box[open] summary:after{content:"  ▴"}
 .dash-edit{width:100%;min-height:60px;background:var(--gold);color:#1a1200;border:0;border-radius:14px;font-size:18px;font-weight:800}
 .dash-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .dash-row2 button{min-height:52px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-weight:800}
-@media(max-width:700px){.tick-circle{width:150px;height:150px}.dash-head h2{font-size:36px}.dash-stat .num{font-size:38px}}
+/* ---- Jarvis manual-apply follow-up (>20 waiting) ---- */
+.follow-banner{background:linear-gradient(160deg,#e6242926,#f2b70514);border:2px solid var(--red);border-radius:16px;padding:20px 18px;margin:0 0 28px}
+.follow-kicker{font-family:Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:13px;font-weight:600;margin:0 0 8px}
+.follow-banner h3{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:26px;line-height:1.15;margin:0 0 10px}
+.follow-banner p{color:var(--ink);font-size:16px;line-height:1.6;margin:0 0 12px}
+.follow-banner p b{color:var(--gold)}
+.follow-apply{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;background:var(--red);color:#fff;border:0;border-radius:12px;font-size:17.5px;font-weight:800}
+.follow-mail{margin-top:14px;background:#0d0d12;border:1.5px solid var(--line);border-radius:12px}
+.follow-mail summary{cursor:pointer;list-style:none;padding:15px 16px;font-weight:800;font-size:15.5px}
+.follow-mail summary::-webkit-details-marker{display:none}
+.follow-mail summary:after{content:"  ▾";color:var(--gold)}
+.follow-mail[open] summary:after{content:"  ▴"}
+.follow-mail pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:0 16px 8px;font-family:inherit;font-size:14.5px;line-height:1.65;color:var(--mut)}
+.follow-note{font-size:13.5px!important;color:var(--mut)!important;margin:0!important;padding:0 16px 16px;word-break:break-word}
+@media(max-width:700px){.tick-circle{width:150px;height:150px}.dash-head h2{font-size:36px}.dash-stat .num{font-size:38px}.follow-banner h3{font-size:23px}}
 @media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}.nextbar .act{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -278,7 +292,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
     <div class="panel" style="margin-top:16px">
       <label>Mail updates</label>
       <button class="chip on" id="mail10" type="button">✉️ Mail me every 10 hours</button>
-      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.</p>
+      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.<br>👆 <b style="color:#fff">Manual-apply follow-up:</b> if jobs waiting for your manual apply cross <b style="color:#fff">20</b>, Jarvis will follow up by mail asking you to kindly spend some time and apply.</p>
       <p class="note" id="modeMsg" style="margin:10px 0 0"></p>
       <div class="navrow"><button class="act" id="modeBack" data-next="3" type="button">← Back to jobs</button><button class="btn btn-red" id="finishSetup" type="button">Finish setup ✓</button><button class="act edit-cancel" data-next="6" data-cancel="1" type="button">✕ Cancel edit</button></div>
     </div>
@@ -313,9 +327,10 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="okbox" id="dashNotice" role="status"></div>
 
       <div class="dash-stats" id="dashStats"></div>
+      <div id="dashFollowUp"></div>
       <div id="dashSearch"></div>
 
-      <section>
+      <section id="waitSection">
         <h3 class="dash-sec-title">👆 Waiting for you</h3>
         <p class="dash-sec-note" id="waitNote"></p>
         <div id="waitList"></div>
@@ -392,7 +407,7 @@ var ROLE_KEYS={
 };
 var ROLE_LABEL={};ROLES.forEach(function(r){ROLE_LABEL[r[0]]=r[1]});
 
-var state = {skills:{}, roles:{}, filter:"all", status:{}, appliedVia:{}, justFinished:false, email:"", loggedIn:false, mode:"", mail10:true, step:1, completed:false, editing:false, location:"Chennai"};
+var state = {skills:{}, roles:{}, filter:"all", status:{}, appliedVia:{}, justFinished:false, email:"", loggedIn:false, mode:"", mail10:true, step:1, completed:false, editing:false, location:"Chennai", followUp:null};
 var LS_KEY="jobbot-standalone-v1";
 function $(id){return document.getElementById(id)}
 function locName(){return String(state.location||"").trim()||"Chennai"}
@@ -405,7 +420,7 @@ function saveProfile(){
   try{localStorage.setItem(LS_KEY,JSON.stringify({
     name:$("name").value, exp:$("exp").value, customRole:$("customRole").value,
     roles:state.roles, skills:state.skills, resume:$("resume").value, status:state.status, appliedVia:state.appliedVia,
-    email:state.email, loggedIn:state.loggedIn, mode:state.mode, mail10:state.mail10, location:locName(),
+    email:state.email, loggedIn:state.loggedIn, mode:state.mode, mail10:state.mail10, location:locName(), followUp:state.followUp,
     step:state.step, completed:state.completed}))}catch(e){}
 }
 function loadProfile(){try{var r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -417,7 +432,7 @@ if(savedProfile){
   if(savedProfile.appliedVia)state.appliedVia=savedProfile.appliedVia;
   if(savedProfile.email)state.email=savedProfile.email;
   state.loggedIn=!!savedProfile.loggedIn; state.mode=savedProfile.mode||"";
-  state.mail10=savedProfile.mail10!==false; if(savedProfile.location)state.location=savedProfile.location; state.step=savedProfile.step||1; state.completed=!!savedProfile.completed;
+  state.mail10=savedProfile.mail10!==false; if(savedProfile.location)state.location=savedProfile.location; if(savedProfile.followUp)state.followUp=savedProfile.followUp; state.step=savedProfile.step||1; state.completed=!!savedProfile.completed;
   if(state.completed&&state.email)state.loggedIn=true;
 }
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -598,6 +613,19 @@ function render(){
   updateShare(); updateFetchSummary(); renderDashboard();
 }
 
+function followUpMailText(waiting){
+  var name=$("name").value.trim()||"friend";
+  var top=waiting.slice(0,5).map(function(x,i){return (i+1)+". "+x.j.title.split("(")[0].trim()+" — "+x.j.company}).join("\n");
+  var more=waiting.length>5?"\n…and "+(waiting.length-5)+" more waiting in your dashboard.":"";
+  return "Subject: Jarvis follow-up 👆 "+waiting.length+" jobs are waiting for your manual apply\n\n"+
+  "Hi "+name+",\n\n"+
+  "I'm Jarvis, Sriram's assistant. More than 20 jobs are waiting for your manual apply — "+waiting.length+" jobs "+locIn()+" need your tap.\n\n"+
+  "Kindly spend some time and apply these jobs. You have to apply these yourself, I cannot submit them for you — please open your JobBot dashboard, tap Apply now on each job, finish on the company site, then tap “I applied”.\n\n"+
+  "Waiting for you:\n"+top+more+"\n\n"+
+  "Don't worry when Sriram is here — I'll keep finding jobs and following up, you just spend a little time applying.\n\n"+
+  "Don't worry, this bot my boss Sriram released only for his close friends, and you're lucky to be one of them.\n\n"+
+  "— Jarvis\nSriram's assistant";
+}
 function renderDashboard(){
   var pr=profileLine();
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
@@ -623,6 +651,35 @@ function renderDashboard(){
     '<div class="dash-stat"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs<br>searched</div></div>'+
     '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅<br>Applied</div></div>'+
     '<div class="dash-stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting<br>for you</div></div>';
+
+  /* Jarvis follow-up: manual-apply waiting crossed 20 -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
+  var fuEl=$("dashFollowUp");
+  if(fuEl){
+    if(waiting.length>20){
+      var mailTo=state.email||$("email").value.trim();
+      if(state.completed&&mailTo&&!state.editing){
+        var prev=state.followUp;
+        if(!prev||prev.kind!=="manual_apply_over_20"||prev.waitingCount!==waiting.length||prev.mailTo!==mailTo){
+          state.followUp={kind:"manual_apply_over_20",threshold:20,waitingCount:waiting.length,mailTo:mailTo,
+            triggeredAt:(prev&&prev.kind==="manual_apply_over_20"&&prev.triggeredAt)?prev.triggeredAt:new Date().toISOString(),
+            status:"pending_backend"};
+          saveProfile();
+        }
+      }
+      fuEl.innerHTML='<div class="follow-banner" role="alert">'+
+        '<p class="follow-kicker">🤖 Jarvis follow-up</p>'+
+        '<h3>20+ jobs waiting — kindly spend some time and apply</h3>'+
+        '<p>Hi'+(name?' <b>'+esc(name)+'</b>':'')+', I’m Jarvis. <b>'+waiting.length+' jobs</b> are waiting for your manual apply. You have to apply these yourself — kindly spend some time today and clear them. Apply at least <b>'+(waiting.length-20)+'</b> to bring waiting down to 20.</p>'+
+        '<button class="follow-apply" type="button" data-follow-apply="1">👆 Apply now — see all '+waiting.length+' waiting jobs</button>'+
+        '<details class="follow-mail"><summary>✉️ See Jarvis follow-up mail</summary>'+
+        '<pre>'+esc(followUpMailText(waiting))+'</pre>'+
+        '<p class="follow-note">Mail follow-up recorded'+(mailTo?' for <b>'+esc(mailTo)+'</b>':'')+' — <b>not sent yet</b>. Real mail will go once Sriram/Jarvis activates the mail backend and checks this trigger.</p>'+
+        '</details></div>';
+    }else{
+      if(state.followUp&&!state.editing){state.followUp=null;saveProfile()}
+      fuEl.innerHTML="";
+    }
+  }
 
   var ds=$("dashSearch");
   if(ds){
@@ -681,6 +738,8 @@ if($("downloadTracker"))$("downloadTracker").onclick=function(){
 document.addEventListener("click",function(e){
   var m=e.target.closest?e.target.closest("[data-mark]"):null;
   var u=e.target.closest?e.target.closest("[data-undo]"):null;
+  var fa=e.target.closest?e.target.closest("[data-follow-apply]"):null;
+  if(fa){state.showAllWait=true;renderDashboard();var ws=$("waitSection");if(ws)ws.scrollIntoView({behavior:"smooth",block:"start"})}
   if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render()}
   if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render()}
 });
@@ -756,7 +815,8 @@ function mailText(){
   "• Location: "+locName()+"\n• Your field: "+(pr.roles.join(" / ")||"to be confirmed from your resume")+"\n"+
   (pr.skills.length?"• Your skills: "+pr.skills.join(", ")+"\n":"")+
   "• Mode: "+(state.mode==="full"?"Full auto":"Semi-auto")+"\n"+
-  "• Updates: "+(state.mail10?"I will mail you every 10 hours with new "+locJobs()+" and application updates.":"10-hour mails are OFF — turn them on anytime in setup.")+"\n\n"+
+  "• Updates: "+(state.mail10?"I will mail you every 10 hours with new "+locJobs()+" and application updates.":"10-hour mails are OFF — turn them on anytime in setup.")+"\n"+
+  "• Manual-apply follow-up: if jobs waiting for your manual apply cross 20, I will mail you a follow-up asking you to kindly spend some time and apply.\n\n"+
   modeLine+"\n\nDon't worry, this bot my boss Sriram released only for his close friends, and you're lucky to be one of them.\n\nRelax, I’m on it for you.\n\n— Jarvis\nSriram’s assistant";
 }
 function showDashNotice(html){var el=$("dashNotice");el.innerHTML=html;el.classList.add("on")}
@@ -776,7 +836,7 @@ $("finishSetup").onclick=function(){
 $("goDash").onclick=function(){state.justFinished=false;$("dashNotice").classList.remove("on");showStep(6)};
 if($("clearData"))$("clearData").onclick=function(){
   try{localStorage.removeItem(LS_KEY)}catch(e){}
-  state.skills={};state.roles={};state.status={};state.appliedVia={};state.justFinished=false;manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.location="Chennai";$("location").value="Chennai";syncLocChips();state.completed=false;state.editing=false;editSnapshot=null;updateEditUI();
+  state.skills={};state.roles={};state.status={};state.appliedVia={};state.justFinished=false;manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.followUp=null;state.location="Chennai";$("location").value="Chennai";syncLocChips();state.completed=false;state.editing=false;editSnapshot=null;updateEditUI();
   $("email").value="";$("emailMsg").textContent="";
   $("name").value="";$("exp").value="2";$("customRole").value="";$("resume").value="";$("detectMsg").textContent="";$("fileMsg").textContent="";
   Object.keys(skillChipEls).forEach(function(k){skillChipEls[k].classList.remove("on")});
@@ -784,7 +844,7 @@ if($("clearData"))$("clearData").onclick=function(){
   syncMode();render();showStep(1);
 };
 $("logoutBtn").onclick=function(){
-  state.loggedIn=false; state.email=""; state.step=1;
+  state.loggedIn=false; state.email=""; state.step=1; state.followUp=null;
   $("email").value=""; $("emailMsg").textContent="Logged out. Enter a mail id to continue again.";
   saveProfile(); render(); showStep(1);
 };
