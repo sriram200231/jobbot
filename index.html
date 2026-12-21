@@ -145,7 +145,7 @@ body.dash-on:before,body.dash-on:after{display:none}
 .dash-head h2{font-size:40px;margin:0 0 8px}
 .dash-sub{color:var(--mut);font-size:16px;line-height:1.55;margin:0;word-break:break-word}
 .dash-sub b{color:#fff}
-.dash-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 12px}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .dash-applied-note{color:var(--mut);font-size:14px;line-height:1.55;margin:0 2px 28px;text-align:center}
 .dash-applied-note b{color:#fff}
 .typo-warn{display:none;background:#f2b70514;border:1.5px solid #f2b70588;padding:12px 14px;line-height:1.55;font-size:14.5px;margin-top:12px}
@@ -153,13 +153,18 @@ body.dash-on:before,body.dash-on:after{display:none}
 .typo-warn b{color:var(--gold);word-break:break-all}
 .typo-fix{display:block;width:100%;min-height:48px;margin-top:10px;background:var(--gold);color:#1a1200;border:0;font-weight:800;font-size:15.5px}
 .dash-typo{color:var(--gold);font-weight:800}
-.dash-stat{background:var(--panel);border:1.5px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:18px 6px 16px;text-align:center}
+.dash-stat{background:var(--panel);border:1.5px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:18px 8px 16px;text-align:center;color:var(--ink);font:inherit;width:100%}
+button.dash-stat{cursor:pointer}
+button.dash-stat:active{transform:scale(.98)}
 .dash-stat.green{border-top-color:var(--green)}
+.dash-stat.sky{border-top-color:#38bdf8}
 .dash-stat.red{border-top-color:var(--red)}
 .dash-stat .num{font-family:Oswald,sans-serif;font-size:44px;font-weight:700;line-height:1;color:var(--gold)}
 .dash-stat.green .num{color:var(--green)}
+.dash-stat.sky .num{color:#38bdf8}
 .dash-stat.red .num{color:var(--red2)}
-.dash-stat .lab{font-size:14px;font-weight:800;line-height:1.3;margin-top:8px}
+.dash-stat .lab{font-size:15.5px;font-weight:800;line-height:1.3;margin-top:8px}
+.dash-stat .sub{color:var(--mut);font-size:12.5px;font-weight:700;line-height:1.45;margin-top:5px}
 .dash-sec-title{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:23px;margin:0 0 6px}
 .dash-sec-note{color:var(--mut);font-size:15.5px;line-height:1.55;margin:0 0 16px}
 .wait-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
@@ -335,7 +340,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="okbox" id="dashNotice" role="status"></div>
 
       <div class="dash-stats" id="dashStats"></div>
-      <p class="dash-applied-note">ℹ️ <b>“You marked applied”</b> is only your mark here. Company mail comes only after you submit on the company site. Tapping “I applied” only marks here.</p>
+      <p class="dash-applied-note">🤖 <b>Auto applied</b> counts only jobs a company site confirmed — it stays <b>0</b> until then, no fake numbers.<br>👆 <b>Manual applied</b> is only your “I applied” mark here. Company mail comes only after you submit on the company site.</p>
       <div id="dashFollowUp"></div>
       <div id="dashSearch"></div>
 
@@ -346,8 +351,16 @@ details.applied-box[open] summary:after{content:"  ▴"}
         <button class="dash-more" id="showMoreWait" type="button" style="display:none"></button>
       </section>
 
+      <details class="applied-box" id="autoBox">
+        <summary id="autoSummary">🤖 Auto applied (0)</summary>
+        <div class="applied-body">
+          <p class="dash-sec-note" id="autoNote" style="margin:4px 0 6px"></p>
+          <div id="autoList"></div>
+        </div>
+      </details>
+
       <details class="applied-box" id="appliedBox">
-        <summary id="appliedSummary">✅ You marked applied (0)</summary>
+        <summary id="appliedSummary">👆 Manual applied — you marked (0)</summary>
         <div class="applied-body">
           <p class="dash-sec-note" id="appliedNote" style="margin:4px 0 6px"></p>
           <div id="appliedList"></div>
@@ -647,6 +660,10 @@ function renderDashboard(){
   var matched=isChennaiLoc()?catalogMatched:[];
   /* honest counts: applied only when marked/confirmed, never faked */
   var appliedList=catalogMatched.filter(function(x){return state.status[x.i]==="applied"});
+  /* Auto applied = ONLY company-confirmed submissions (appliedVia "auto", set nowhere yet) -> honest 0.
+     Everything else marked applied is a manual "I applied" tap (incl. old marks with no via recorded). */
+  var autoAppliedList=appliedList.filter(function(x){return state.appliedVia[x.i]==="auto"});
+  var manualAppliedList=appliedList.filter(function(x){return state.appliedVia[x.i]!=="auto"});
   var waiting=matched.filter(function(x){return state.status[x.i]!=="applied"&&(state.mode!=="full"||x.j.apply_channel!=="auto")});
   var autoQueue=matched.filter(function(x){return state.status[x.i]!=="applied"&&state.mode==="full"&&x.j.apply_channel==="auto"});
 
@@ -658,9 +675,10 @@ function renderDashboard(){
     (function(){var sug=emailTypoSuggestion(state.email||$("email").value.trim());return sug?'<br><span class="dash-typo">⚠️ Mail id looks like a typo — did you mean '+esc(sug)+'? Tap “Edit my details” below to fix it.</span>':""})();
 
   $("dashStats").innerHTML=
-    '<div class="dash-stat"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs<br>searched</div></div>'+
-    '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅ You marked<br>applied</div></div>'+
-    '<div class="dash-stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting<br>for you</div></div>';
+    '<button type="button" class="dash-stat" data-dash-jump="searched" aria-label="Jobs searched — see all jobs"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs searched</div><div class="sub">for your field · '+esc(locName())+'</div></button>'+
+    '<button type="button" class="dash-stat green" data-dash-jump="auto" aria-label="Auto applied — see list"><div class="num">'+autoAppliedList.length+'</div><div class="lab">🤖 Auto applied</div><div class="sub">'+(autoAppliedList.length?"company confirmed":"none confirmed yet")+'</div></button>'+
+    '<button type="button" class="dash-stat sky" data-dash-jump="manual" aria-label="Manual applied, you marked — see list"><div class="num">'+manualAppliedList.length+'</div><div class="lab">👆 Manual applied</div><div class="sub">you marked “I applied”</div></button>'+
+    '<button type="button" class="dash-stat red" data-dash-jump="waiting" aria-label="Waiting for you — see list"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting for you</div><div class="sub">need your tap to apply</div></button>';
 
   /* Jarvis follow-up: manual-apply waiting crossed 20 -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
   var fuEl=$("dashFollowUp");
@@ -719,11 +737,20 @@ function renderDashboard(){
     else sm.style.display="none";
   }
 
-  $("appliedSummary").textContent="✅ You marked applied ("+appliedList.length+")";
-  $("appliedNote").textContent=appliedList.length
-    ? "These are only marked here. Company mail comes only after you submit on the company site. Marked one by mistake? Move it back to waiting."
+  $("autoSummary").textContent="🤖 Auto applied ("+autoAppliedList.length+")";
+  $("autoNote").textContent=autoAppliedList.length
+    ? "Jarvis submitted these and the company site confirmed it. Company mail should come to your mail id."
+    : "No auto-applied jobs yet — this stays 0 until a company site confirms Jarvis submitted for you. Nothing is faked here.";
+  $("autoList").innerHTML=autoAppliedList.map(function(x){
+    return '<div class="applied-row"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+'</span></div>'+
+    '<span style="color:var(--green);font-weight:800">✅ Company confirmed</span></div>';
+  }).join("");
+
+  $("appliedSummary").textContent="👆 Manual applied — you marked ("+manualAppliedList.length+")";
+  $("appliedNote").textContent=manualAppliedList.length
+    ? "These are only your “I applied” marks here. Company mail comes only after you submit on the company site. Marked one by mistake? Move it back to waiting."
     : "Nothing marked yet. After you submit on a company site, tap “I applied” and it will come here.";
-  $("appliedList").innerHTML=appliedList.map(function(x){
+  $("appliedList").innerHTML=manualAppliedList.map(function(x){
     return '<div class="applied-row"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+'</span></div>'+
     '<button type="button" data-undo="'+x.i+'">↩ Undo — move back to waiting</button></div>';
   }).join("");
@@ -751,9 +778,18 @@ document.addEventListener("click",function(e){
   var m=e.target.closest?e.target.closest("[data-mark]"):null;
   var u=e.target.closest?e.target.closest("[data-undo]"):null;
   var fa=e.target.closest?e.target.closest("[data-follow-apply]"):null;
+  var jump=e.target.closest?e.target.closest("[data-dash-jump]"):null;
+  if(jump){
+    var where=jump.dataset.dashJump;
+    if(where==="searched")showStep(3);
+    else{
+      var box=where==="auto"?$("autoBox"):where==="manual"?$("appliedBox"):$("waitSection");
+      if(box){if(box.tagName==="DETAILS")box.open=true;box.scrollIntoView({behavior:"smooth",block:"start"})}
+    }
+  }
   if(fa){state.showAllWait=true;renderDashboard();var ws=$("waitSection");if(ws)ws.scrollIntoView({behavior:"smooth",block:"start"})}
   if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render();
-    showDashNotice("✅ <b>Marked here only.</b> Company mail comes only after you submit on the company site. Marked by mistake? Open “You marked applied” below and tap Undo.");}
+    showDashNotice("✅ <b>Marked here only.</b> Company mail comes only after you submit on the company site. Marked by mistake? Open “Manual applied” below and tap Undo.");}
   if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render();
     showDashNotice("↩ <b>Moved back to waiting.</b> It is in your “Waiting for you” list again.");}
 });
