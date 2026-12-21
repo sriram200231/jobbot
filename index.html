@@ -138,7 +138,46 @@ body.editing .edit-cancel{display:inline-flex}
 .wait-row{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);padding:14px 16px;margin-bottom:9px;flex-wrap:wrap}
 .wait-row .grow{flex:1;min-width:180px}.wait-row b{display:block;line-height:1.35}
 .wait-row span{color:var(--mut);font-size:13px;font-weight:700}
-@media(max-width:700px){.statgrid{grid-template-columns:1fr}.stat{padding:16px}.tick-circle{width:150px;height:150px}}
+/* ---- Dashboard: clean, mobile-first ---- */
+body.dash-on:before,body.dash-on:after{display:none}
+.dash{max-width:560px;margin:0 auto}
+.dash-head{margin:6px 0 22px}
+.dash-head h2{font-size:40px;margin:0 0 8px}
+.dash-sub{color:var(--mut);font-size:16px;line-height:1.55;margin:0;word-break:break-word}
+.dash-sub b{color:#fff}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 30px}
+.dash-stat{background:var(--panel);border:1.5px solid var(--line);border-top:6px solid var(--gold);border-radius:14px;padding:18px 6px 16px;text-align:center}
+.dash-stat.green{border-top-color:var(--green)}
+.dash-stat.red{border-top-color:var(--red)}
+.dash-stat .num{font-family:Oswald,sans-serif;font-size:44px;font-weight:700;line-height:1;color:var(--gold)}
+.dash-stat.green .num{color:var(--green)}
+.dash-stat.red .num{color:var(--red2)}
+.dash-stat .lab{font-size:14px;font-weight:800;line-height:1.3;margin-top:8px}
+.dash-sec-title{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:23px;margin:0 0 6px}
+.dash-sec-note{color:var(--mut);font-size:15.5px;line-height:1.55;margin:0 0 16px}
+.wait-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.wait-card h4{margin:0 0 5px;font-size:18.5px;line-height:1.35}
+.wait-card .co2{color:var(--mut);font-size:15px;font-weight:700;line-height:1.45;margin:0 0 4px}
+.wait-card .meta2{color:var(--gold);font-size:14.5px;font-weight:800;margin:0 0 16px}
+.wait-apply{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;background:var(--red);color:#fff;border-radius:12px;font-size:17px;font-weight:800;text-decoration:none}
+.wait-done{width:100%;min-height:48px;margin-top:10px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-weight:800}
+.wait-empty{background:#35d07f14;border:1.5px solid #35d07f55;border-radius:16px;padding:22px 18px;text-align:center;font-size:17px;font-weight:800;line-height:1.5}
+.dash-more{width:100%;min-height:52px;margin:2px 0 6px;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-weight:800}
+details.applied-box{margin-top:28px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px}
+details.applied-box summary{cursor:pointer;list-style:none;padding:18px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:19px}
+details.applied-box summary::-webkit-details-marker{display:none}
+details.applied-box summary:after{content:"  ▾";color:var(--gold)}
+details.applied-box[open] summary:after{content:"  ▴"}
+.applied-body{padding:0 18px 8px}
+.applied-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.applied-row b{display:block;font-size:16px;line-height:1.35}
+.applied-row span{color:var(--mut);font-size:14px;font-weight:700}
+.applied-row button{flex:0 0 auto;min-height:42px;padding:8px 14px;background:transparent;color:var(--mut);border:1.5px solid var(--line);border-radius:10px;font-weight:800}
+.dash-actions{margin-top:30px}
+.dash-edit{width:100%;min-height:60px;background:var(--gold);color:#1a1200;border:0;border-radius:14px;font-size:18px;font-weight:800}
+.dash-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dash-row2 button{min-height:52px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;font-weight:800}
+@media(max-width:700px){.tick-circle{width:150px;height:150px}.dash-head h2{font-size:36px}.dash-stat .num{font-size:38px}}
 @media(max-width:700px){.grid2,.modegrid,.jobs,.toolbar{grid-template-columns:1fr}.burst{width:62px;height:62px}.panel{padding:18px}.navrow .btn{min-width:150px}.nextbar .act{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -149,7 +188,7 @@ body.editing .edit-cancel{display:inline-flex}
     <div class="brand">JOB<span>BOT</span></div>
     <div class="loc">📍 CHENNAI ONLY</div>
   </div>
-  <div class="progress-wrap" aria-hidden="true">
+  <div class="progress-wrap" id="progressWrap" aria-hidden="true">
     <div class="progress-label"><span id="stepName">Your mail</span><b id="stepCount">Step 1 of 4</b></div>
     <div class="progress"><div class="seg" data-seg="1"></div><div class="seg" data-seg="2"></div><div class="seg" data-seg="3"></div><div class="seg" data-seg="4"></div></div>
   </div>
@@ -262,56 +301,38 @@ body.editing .edit-cancel{display:inline-flex}
 
   <!-- SCREEN 6 : DASHBOARD -->
   <main class="screen" data-step="6">
-    <p class="kicker">Your dashboard</p>
-    <h2>Jarvis is <span class="red">on it.</span></h2>
-    <p class="lede">Your Chennai job mission at a glance — searched, applied, and waiting for you.</p>
-    <div class="okbox" id="dashNotice" role="status"></div>
-    <div class="statgrid" id="dashStats"></div>
-
-    <section class="dash-sec">
-      <h3 class="sec-title">👆 Waiting for manual apply</h3>
-      <p class="note" id="waitNote" style="margin:0 0 12px"></p>
-      <div id="waitList"></div>
-    </section>
-
-    <section class="dash-sec">
-      <h3 class="sec-title">✅ Applied</h3>
-      <p class="note" id="appliedNote" style="margin:0 0 12px"></p>
-      <div id="appliedList"></div>
-    </section>
-
-    <section class="dash-sec">
-      <h3 class="sec-title">Your setup</h3>
-    <div class="panel">
-      <div class="grid2" id="dashGrid"></div>
-      <h3 class="sec-title">Top matched Chennai jobs</h3>
-      <p class="note" id="dashJobsNote" style="margin:0 0 12px"></p>
-      <div id="dashJobs"></div>
-      <div class="navrow">
-        <button class="btn btn-gold" id="editBtn" type="button">✏️ Edit my details</button>
-        <button class="btn btn-red" data-next="3" type="button">See all jobs</button>
+    <div class="dash">
+      <div class="dash-head">
+        <h2>Your <span class="red">Dashboard</span></h2>
+        <p class="dash-sub" id="dashSub"></p>
       </div>
-      <p class="note" style="margin:12px 0 0">Want to change your mail, resume, field, skills, mode or 10-hour mails? Tap <b>Edit my details</b>, change what you want, then <b>Save &amp; resubmit</b> — you will come straight back here.</p>
-      <div class="notice" id="mailStatus"></div>
-      <details class="more">
-        <summary>✉️ Your setup completion mail</summary>
-        <div class="more-body">
-          <div class="mailprev" id="mailPreview"></div>
-          <h3 class="sec-title">Share with a friend</h3>
-          <div class="mailprev" id="shareText" style="border-top-color:var(--gold)"></div>
-          <div class="actions" style="margin-top:14px">
-            <button class="btn btn-gold" id="copyShare" type="button" style="min-height:50px;font-size:15px">Copy message</button>
-            <button class="act" id="downloadTracker" type="button">⬇ Download my tracker</button>
-            <button class="act" id="clearData" type="button">Clear my saved data</button>
-          </div>
-          <p class="note" id="copyMsg" style="margin:10px 0 0"></p>
-          <p class="note" id="clearMsg" style="margin:6px 0 0"></p>
+      <div class="okbox" id="dashNotice" role="status"></div>
+
+      <div class="dash-stats" id="dashStats"></div>
+
+      <section>
+        <h3 class="dash-sec-title">👆 Waiting for you</h3>
+        <p class="dash-sec-note" id="waitNote"></p>
+        <div id="waitList"></div>
+        <button class="dash-more" id="showMoreWait" type="button" style="display:none"></button>
+      </section>
+
+      <details class="applied-box" id="appliedBox">
+        <summary id="appliedSummary">✅ Applied (0)</summary>
+        <div class="applied-body">
+          <p class="dash-sec-note" id="appliedNote" style="margin:4px 0 6px"></p>
+          <div id="appliedList"></div>
         </div>
       </details>
-      <p class="note" style="margin:16px 0 0">Remembered on this device — every time you open this link, you come straight to this dashboard only. No mail entry, no setup again.</p>
-      <div class="actions" style="margin-top:10px"><button class="act" id="logoutBtn" type="button">Logout / switch mail</button></div>
+
+      <div class="dash-actions">
+        <button class="dash-edit" id="editBtn" type="button">✏️ Edit my details</button>
+        <div class="dash-row2">
+          <button type="button" data-next="3">See all jobs</button>
+          <button type="button" id="logoutBtn">Logout</button>
+        </div>
+      </div>
     </div>
-    </section>
   </main>
 </div>
 
@@ -473,6 +494,7 @@ $("resumeFile").addEventListener("change",function(){
 $("exp").addEventListener("change",function(){saveProfile();render()});
 $("search").addEventListener("input",render);
 $("showAllJobs").onclick=function(){state.showAllJobs=true;render()};
+$("showMoreWait").onclick=function(){state.showAllWait=!state.showAllWait;renderDashboard()};
 $("sort").addEventListener("change",render);
 var FILTERS=[["all","All jobs"],["embedded-sw","Embedded software"],["embedded-hw","Embedded hardware"],["qa","QA / automation"],["fresh","Fresher-friendly"]];
 FILTERS.forEach(function(f){
@@ -553,8 +575,6 @@ function render(){
 
 function renderDashboard(){
   var pr=profileLine();
-  var saved=Object.values(state.status).filter(function(x){return x==="saved"}).length;
-  var applied=Object.values(state.status).filter(function(x){return x==="applied"}).length;
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
   var pickedCatalog=pickedRoles.filter(function(k){return CATALOG_ROLES[k]});
   var matched=JOBS.map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
@@ -562,63 +582,59 @@ function renderDashboard(){
     if(pickedRoles.length)return false;
     return true;
   }).sort(function(a,b){return (b.score||0)-(a.score||0)});
-  var next=new Date(Date.now()+10*60*60*1000);
-  var items=[
-    ["Your mail", esc(state.email||$("email").value.trim()||"—")+"<br><span style='color:var(--mut);font-size:13px'>"+(state.loggedIn?"remembered on this device ✓":"not entered yet")+"</span>"],
-    ["Your field", esc(pr.roles.join(" / ")||"Pick on resume page")],
-    ["Location", "📍 Chennai only"],
-    ["Mode", state.mode==="full"?"🤖 Full auto":state.mode==="semi"?"👆 Semi-auto":"Not chosen yet"],
-    ["Mail updates", state.mail10?"✉️ Every 10 hours — ON":"✉️ Every 10 hours — OFF"],
-    ["Next update", state.mail10?("Within 10 hours · by "+next.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+"<br><span style='color:var(--mut);font-size:13px'>starts once mail backend is active</span>"):"Turn on 10-hour mails in mode page"],
-    ["Matched jobs", matched.length+" Chennai jobs"+(pickedRoles.length&&!pickedCatalog.length?"":"")],
-    ["Tracker", "★ "+saved+" saved · ✓ "+applied+" applied"]
-  ];
-  /* honest counts: auto-applied only counts confirmed auto applications (none are faked) */
+  /* honest counts: applied only when marked/confirmed, never faked */
   var appliedList=matched.filter(function(x){return state.status[x.i]==="applied"});
-  var autoApplied=appliedList.filter(function(x){return state.appliedVia[x.i]==="auto"});
-  var manualApplied=appliedList.filter(function(x){return state.appliedVia[x.i]!=="auto"});
   var waiting=matched.filter(function(x){return state.status[x.i]!=="applied"&&(state.mode!=="full"||x.j.apply_channel!=="auto")});
   var autoQueue=matched.filter(function(x){return state.status[x.i]!=="applied"&&state.mode==="full"&&x.j.apply_channel==="auto"});
+
+  var name=$("name").value.trim();
+  $("dashSub").innerHTML=(name?"Hi <b>"+esc(name)+"</b> · ":"")+
+    esc(state.email||$("email").value.trim()||"")+
+    (pr.roles.length?"<br>"+esc(pr.roles.join(" / "))+" · 📍 Chennai":"<br>📍 Chennai")+
+    (state.mode?" · "+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto"):"");
+
   $("dashStats").innerHTML=
-    '<div class="stat"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs searched</div><div class="sub">matched for your field, out of '+JOBS.length+' Chennai jobs checked</div></div>'+
-    '<div class="stat green"><div class="num">'+autoApplied.length+'</div><div class="lab">🤖 Applied auto</div><div class="sub">'+(autoQueue.length?autoQueue.length+' safe job'+(autoQueue.length>1?'s':'')+' ready for auto-apply — counted only when the company site confirms':'only confirmed auto applications are counted — none yet')+'</div></div>'+
-    '<div class="stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting for manual apply</div><div class="sub">'+(waiting.length?'these need your tap below':'nothing waiting for you right now')+'</div></div>';
+    '<div class="dash-stat"><div class="num">'+matched.length+'</div><div class="lab">🔍 Jobs<br>searched</div></div>'+
+    '<div class="dash-stat green"><div class="num">'+appliedList.length+'</div><div class="lab">✅<br>Applied</div></div>'+
+    '<div class="dash-stat red"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting<br>for you</div></div>';
+
   $("waitNote").textContent=waiting.length
-    ? (state.mode==="full"?"These job boards are not safe for full auto, so they wait for your tap. Open the job, apply, then tap “I applied ✓”.":"Jarvis found these for you. Open the job, apply, then tap “I applied ✓” so your dashboard stays correct.")
-    : "Nothing is waiting for your tap right now. 🎉";
-  $("waitList").innerHTML=waiting.slice(0,10).map(function(x){
-    return '<div class="wait-row"><div class="grow"><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+' · 📍 Chennai'+(x.score!==null?' · '+x.score+'% match':'')+'</span></div>'+
-    '<a class="act" href="'+esc(x.j.url)+'" target="_blank" rel="noopener">View &amp; Apply ↗</a>'+
-    '<button class="act" type="button" data-mark="'+x.i+'">I applied ✓</button></div>';
-  }).join("")+(waiting.length>10?'<p class="note">+ '+(waiting.length-10)+' more waiting — tap “See all jobs” below.</p>':"");
-  $("appliedNote").textContent=appliedList.length
-    ? autoApplied.length+" applied auto (confirmed) · "+manualApplied.length+" applied by you."
-    : "No applications yet — nothing is marked applied until it really happens.";
+    ? "Tap Apply, finish on the company site, then tap “I applied”."
+    : (autoQueue.length?"🤖 "+autoQueue.length+" safe job"+(autoQueue.length>1?"s are":" is")+" ready for auto-apply. Nothing needs your tap.":"");
+  var showAll=!!state.showAllWait;
+  var visible=showAll?waiting:waiting.slice(0,5);
+  $("waitList").innerHTML=waiting.length?visible.map(function(x){
+    return '<article class="wait-card"><h4>'+esc(x.j.title.split("(")[0].trim())+'</h4>'+
+    '<p class="co2">'+esc(x.j.company)+'</p>'+
+    '<p class="meta2">📍 Chennai'+(x.score!==null?' · '+x.score+'% match for you':'')+'</p>'+
+    '<a class="wait-apply" href="'+esc(x.j.url)+'" target="_blank" rel="noopener">Apply now ↗</a>'+
+    '<button class="wait-done" type="button" data-mark="'+x.i+'">✓ I applied</button></article>';
+  }).join(""):'<div class="wait-empty">🎉 Nothing waiting.<br>You are all done.</div>';
+  var sm=$("showMoreWait");
+  if(sm){
+    if(waiting.length>5){sm.style.display="block";sm.textContent=showAll?"Show less":"Show all "+waiting.length+" waiting jobs";}
+    else sm.style.display="none";
+  }
+
+  $("appliedSummary").textContent="✅ Applied ("+appliedList.length+")";
+  $("appliedNote").textContent=appliedList.length?"":"No applications yet. Jobs you apply to will come here.";
   $("appliedList").innerHTML=appliedList.map(function(x){
-    return '<div class="wait-row"><div class="grow"><b>✅ '+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+' · '+(state.appliedVia[x.i]==="auto"?"applied auto, confirmed":"applied by you")+'</span></div>'+
-    '<button class="act" type="button" data-undo="'+x.i+'">Undo</button></div>';
-  }).join("");
-  var ms=$("mailStatus"); if(ms)ms.innerHTML="✉️ <b>Setup completion mail:</b> for "+esc(state.email||"your mail id")+" — it will be sent once Sriram activates the mail backend. <b>No mail has been sent yet</b>; your setup is saved on this device. Tap below to read the mail.";
-  var mp=$("mailPreview"); if(mp&&state.completed)mp.textContent=mailText();
-  $("dashGrid").innerHTML=items.map(function(it){return '<div class="dash-item"><small>'+it[0]+'</small><b>'+it[1]+'</b></div>'}).join("");
-  $("dashJobsNote").textContent=matched.length
-    ? "Top matches for your field in Chennai — tap any job to open it."
-    : "Tap “See all jobs” below, then “More jobs”, to see fresh Chennai jobs for your field.";
-  $("dashJobs").innerHTML=matched.slice(0,5).map(function(x){
-    return '<a class="dash-job" href="'+esc(x.j.url)+'" target="_blank" rel="noopener"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+' · '+esc(x.j.work_mode)+(state.status[x.i]?" · "+state.status[x.i]:"")+'</span></div>'+(x.score!==null?'<em>'+x.score+'%</em>':'<em>↗</em>')+'</a>';
+    return '<div class="applied-row"><div><b>'+esc(x.j.title.split("(")[0].trim())+'</b><span>'+esc(x.j.company)+'</span></div>'+
+    '<button type="button" data-undo="'+x.i+'">Undo</button></div>';
   }).join("");
 }
 function updateShare(){
+  if(!$("shareText"))return;
   var name=$("name").value.trim();
   $("shareText").textContent="Hi! Sriram made JobBot only for friends — Chennai jobs only. Enter your mail, upload your resume, Jarvis fetches jobs for your field and helps you apply (Full auto / Semi-auto). Try it: [paste this page link here]"+(name?"\n— "+name:"");
 }
 $("name").addEventListener("input",function(){saveProfile();updateShare()});
-$("copyShare").onclick=function(){
+if($("copyShare"))$("copyShare").onclick=function(){
   var done=function(){$("copyMsg").textContent="Copied ✓ Now paste it in WhatsApp and add this page link."};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText($("shareText").textContent).then(done,function(){$("copyMsg").textContent="Long-press the message above to copy it."});
   else $("copyMsg").textContent="Long-press the message above to copy it.";
 };
-$("downloadTracker").onclick=function(){
+if($("downloadTracker"))$("downloadTracker").onclick=function(){
   var lines=["JobBot tracker — "+new Date().toLocaleDateString("en-IN"),""];
   JOBS.forEach(function(j,i){if(state.status[i])lines.push("["+state.status[i].toUpperCase()+"] "+j.title+" — "+j.company+"\n"+j.url+"\n")});
   if(lines.length===2)lines.push("Nothing saved or applied yet.");
@@ -637,6 +653,8 @@ function showStep(n){
   /* once setup is saved, reopening/navigation lands on dashboard only (Edit is the way back) */
   if(state.completed&&state.loggedIn&&state.email&&!state.editing&&(n===1||n===2||n===4||(n===5&&!state.justFinished)))n=6;
   state.step=n;
+  document.body.classList.toggle("dash-on",n===6);
+  var pw=$("progressWrap"); if(pw)pw.style.display=(n===5||n===6)?"none":"";
   Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(el){el.classList.toggle("on",+el.dataset.step===n)});
   Array.prototype.forEach.call(document.querySelectorAll(".seg"),function(el){
     var p=+el.dataset.seg;
@@ -720,7 +738,7 @@ $("finishSetup").onclick=function(){
   showStep(5);
 };
 $("goDash").onclick=function(){state.justFinished=false;$("dashNotice").classList.remove("on");showStep(6)};
-$("clearData").onclick=function(){
+if($("clearData"))$("clearData").onclick=function(){
   try{localStorage.removeItem(LS_KEY)}catch(e){}
   state.skills={};state.roles={};state.status={};state.appliedVia={};state.justFinished=false;manualRoles={};state.email="";state.loggedIn=false;state.mode="";state.mail10=true;state.completed=false;state.editing=false;editSnapshot=null;updateEditUI();
   $("email").value="";$("emailMsg").textContent="";
