@@ -306,7 +306,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
     <div class="panel" style="margin-top:16px">
       <label>Mail updates</label>
       <button class="chip on" id="mail10" type="button">✉️ Mail me every 10 hours</button>
-      <p class="note" style="margin:10px 0 0">✅ <b style="color:#fff">Backend connected.</b> Jarvis monitors your waiting count — you don’t have to keep this page open.<br>👆 <b style="color:#fff">Manual-apply follow-up:</b> if jobs waiting for your manual apply reach <b style="color:#fff">20 or more</b>, Jarvis sends you a follow-up mail asking you to kindly spend some time and apply.</p>
+      <p class="note" style="margin:10px 0 0">Saved with your setup. Update mails start once Sriram activates the mail backend — this page does not send mail yet.<br>👆 <b style="color:#fff">Manual-apply follow-up:</b> if jobs waiting for your manual apply reach <b style="color:#fff">20 or more</b>, Jarvis will follow up by mail asking you to kindly spend some time and apply.</p>
       <p class="note" id="modeMsg" style="margin:10px 0 0"></p>
       <div class="navrow"><button class="act" id="modeBack" data-next="3" type="button">← Back to jobs</button><button class="btn btn-red" id="finishSetup" type="button">Finish setup ✓</button><button class="act edit-cancel" data-next="6" data-cancel="1" type="button">✕ Cancel edit</button></div>
     </div>
@@ -341,7 +341,7 @@ details.applied-box[open] summary:after{content:"  ▴"}
       <div class="okbox" id="dashNotice" role="status"></div>
 
       <div class="dash-stats" id="dashStats"></div>
-      <p class="dash-applied-note">🤖 <b>Auto applied</b> counts only jobs a company site confirmed — it stays <b>0</b> until then, no fake numbers.<br>👆 <b>Manual applied</b> is only your “I applied” mark here. Company mail comes only after you submit on the company site.<br>✉️ <b>Jarvis is monitoring</b> your waiting count — at <b>20 or more</b> waiting, Jarvis sends you a follow-up mail.</p>
+      <p class="dash-applied-note">🤖 <b>Auto applied</b> counts only jobs a company site confirmed — it stays <b>0</b> until then, no fake numbers.<br>👆 <b>Manual applied</b> is only your “I applied” mark here. Company mail comes only after you submit on the company site.</p>
       <div id="dashFollowUp"></div>
       <div id="dashSearch"></div>
 
@@ -649,7 +649,8 @@ function followUpMailText(waiting){
   "Don't worry, this bot my boss Sriram released only for his close friends, and you're lucky to be one of them.\n\n"+
   "— Jarvis\nSriram's assistant";
 }
-function jobLists(){
+function renderDashboard(){
+  var pr=profileLine();
   var pickedRoles=Object.keys(state.roles).filter(function(k){return state.roles[k]});
   var pickedCatalog=pickedRoles.filter(function(k){return CATALOG_ROLES[k]});
   var catalogMatched=JOBS.map(function(j,i){return{j:j,i:i,score:matchScore(j)}}).filter(function(x){
@@ -666,56 +667,6 @@ function jobLists(){
   var manualAppliedList=appliedList.filter(function(x){return state.appliedVia[x.i]!=="auto"});
   var waiting=matched.filter(function(x){return state.status[x.i]!=="applied"&&(state.mode!=="full"||x.j.apply_channel!=="auto")});
   var autoQueue=matched.filter(function(x){return state.status[x.i]!=="applied"&&state.mode==="full"&&x.j.apply_channel==="auto"});
-  return {matched:matched,autoAppliedList:autoAppliedList,manualAppliedList:manualAppliedList,waiting:waiting,autoQueue:autoQueue};
-}
-/* ---- Backend (Supabase): Jarvis monitors waiting_count and mails a follow-up at 20+ ----
-   Publishable key is public by design; row-level security on jobbot_users governs access.
-   Sync is silent-fail: if it cannot reach the backend, the page keeps working locally. */
-var SUPABASE_URL="https://inzmtanborrmgjpzpqgz.supabase.co";
-var SUPABASE_KEY="sb_publishable_edUIapan9pF29ADTLNF8vg_eEEQ1iL-";
-var lastBackendSignature="";
-function syncBackend(){
-  try{
-    if(state.editing||!state.completed)return; /* edits sync only on Save & resubmit */
-    var email=String(state.email||$("email").value||"").trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return;
-    if(emailTypoSuggestion(email))return; /* skip typo mail ids like gamil.com — mail could never reach them */
-    var lists=jobLists(), pr=profileLine();
-    var payload={
-      email:email,
-      name:$("name").value.trim()||null,
-      field:pr.roles.join(" / ")||null,
-      location:locName(),
-      mode:state.mode||null,
-      waiting_count:lists.waiting.length,
-      manual_applied:lists.manualAppliedList.length,
-      auto_applied:lists.autoAppliedList.length,
-      jobs_searched:lists.matched.length,
-      setup_done:!!state.completed,
-      updated_at:new Date().toISOString()
-    };
-    var signature=JSON.stringify([payload.email,payload.name,payload.field,payload.location,payload.mode,
-      payload.waiting_count,payload.manual_applied,payload.auto_applied,payload.jobs_searched,payload.setup_done]);
-    if(signature===lastBackendSignature)return; /* already synced this exact state */
-    lastBackendSignature=signature;
-    fetch(SUPABASE_URL+"/rest/v1/jobbot_users?on_conflict=email",{
-      method:"POST",
-      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,
-        "Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify(payload),
-      keepalive:true
-    }).then(function(res){
-      if(!res.ok&&lastBackendSignature===signature)lastBackendSignature=""; /* let the next trigger retry */
-    }).catch(function(){
-      if(lastBackendSignature===signature)lastBackendSignature="";
-    });
-  }catch(e){/* silent fail — local dashboard keeps working */}
-}
-function renderDashboard(){
-  var pr=profileLine();
-  var lists=jobLists();
-  var matched=lists.matched, autoAppliedList=lists.autoAppliedList,
-      manualAppliedList=lists.manualAppliedList, waiting=lists.waiting, autoQueue=lists.autoQueue;
 
   var name=$("name").value.trim();
   $("dashSub").innerHTML=(name?"Hi <b>"+esc(name)+"</b> · ":"")+
@@ -730,8 +681,7 @@ function renderDashboard(){
     '<button type="button" class="dash-stat sky" data-dash-jump="manual" aria-label="Manual applied, you marked — see list"><div class="num">'+manualAppliedList.length+'</div><div class="lab">👆 Manual applied</div><div class="sub">you marked “I applied”</div></button>'+
     '<button type="button" class="dash-stat red" data-dash-jump="waiting" aria-label="Waiting for you — see list"><div class="num">'+waiting.length+'</div><div class="lab">👆 Waiting for you</div><div class="sub">need your tap to apply</div></button>';
 
-  /* Jarvis follow-up: manual-apply waiting reached 20+ -> banner here, and the backend sync
-     lets Jarvis's monitor see the count and send the follow-up mail */
+  /* Jarvis follow-up: manual-apply waiting reached 20+ -> banner + recorded mail trigger (honest: not sent until mail backend/Jarvis check) */
   var fuEl=$("dashFollowUp");
   if(fuEl){
     if(waiting.length>=20){
@@ -741,7 +691,7 @@ function renderDashboard(){
         if(!prev||prev.kind!=="manual_apply_20_plus"||prev.waitingCount!==waiting.length||prev.mailTo!==mailTo){
           state.followUp={kind:"manual_apply_20_plus",threshold:20,waitingCount:waiting.length,mailTo:mailTo,
             triggeredAt:(prev&&(prev.kind==="manual_apply_20_plus"||prev.kind==="manual_apply_over_20")&&prev.triggeredAt)?prev.triggeredAt:new Date().toISOString(),
-            status:"backend_monitoring"};
+            status:"pending_backend"};
           saveProfile();
         }
       }
@@ -752,7 +702,7 @@ function renderDashboard(){
         '<button class="follow-apply" type="button" data-follow-apply="1">👆 Apply now — see all '+waiting.length+' waiting jobs</button>'+
         '<details class="follow-mail"><summary>✉️ See Jarvis follow-up mail</summary>'+
         '<pre>'+esc(followUpMailText(waiting))+'</pre>'+
-        '<p class="follow-note">✅ <b>Backend connected</b> — Jarvis monitors this waiting count'+(mailTo?' for <b>'+esc(mailTo)+'</b>':'')+' and sends the follow-up mail above when waiting is <b>20 or more</b> (checked hourly, so it may not arrive the same minute). No need to keep this page open.</p>'+
+        '<p class="follow-note">Follow-up triggered at <b>20+ waiting</b> and recorded'+(mailTo?' for <b>'+esc(mailTo)+'</b>':'')+' — <b>mail not sent yet</b>, so you will not get it in your inbox until Sriram/Jarvis activates the mail backend and checks this trigger. This banner is your follow-up for now.</p>'+
         '</details></div>';
     }else{
       if(state.followUp&&!state.editing){state.followUp=null;saveProfile()}
@@ -839,9 +789,9 @@ document.addEventListener("click",function(e){
     }
   }
   if(fa){state.showAllWait=true;renderDashboard();var ws=$("waitSection");if(ws)ws.scrollIntoView({behavior:"smooth",block:"start"})}
-  if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render();syncBackend();
+  if(m){state.status[m.dataset.mark]="applied";state.appliedVia[m.dataset.mark]="manual";saveProfile();render();
     showDashNotice("✅ <b>Marked here only.</b> Company mail comes only after you submit on the company site. Marked by mistake? Open “Manual applied” below and tap Undo.");}
-  if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render();syncBackend();
+  if(u){delete state.status[u.dataset.undo];delete state.appliedVia[u.dataset.undo];saveProfile();render();
     showDashNotice("↩ <b>Moved back to waiting.</b> It is in your “Waiting for you” list again.");}
 });
 var STEP_NAMES={1:"Your mail",2:"Resume",3:"Your jobs",4:"Auto mode",5:"Setup complete",6:"Dashboard"};
@@ -861,7 +811,6 @@ function showStep(n){
   $("stepCount").textContent=n===6?"Dashboard ✓":n===5?"Setup complete ✓":(state.editing?"Editing · Step "+n+" of 4":"Step "+n+" of 4");
   if(n===3){var done=state.completed&&!state.editing;$("jobsBack").textContent=done?"← Dashboard":"← Back";$("jobsNext").textContent=done?"Back to dashboard ✓":"Next: Choose auto or semi-auto →"}
   saveProfile(); updateFetchSummary(); renderDashboard();
-  if(n===6)syncBackend(); /* dashboard load: Jarvis monitor gets the latest waiting count */
   window.scrollTo(0,0);
 }
 var TYPO_DOMAINS={"gamil.com":"gmail.com","gmial.com":"gmail.com","gmal.com":"gmail.com","gmaill.com":"gmail.com","gmail.co":"gmail.com","gmail.con":"gmail.com","gmail.cm":"gmail.com","gamil.co":"gmail.com","yaho.com":"yahoo.com","yahoo.co":"yahoo.com","yahoo.con":"yahoo.com","hotmial.com":"hotmail.com","hotmail.co":"hotmail.com","outlok.com":"outlook.com","outlook.co":"outlook.com"};
@@ -951,14 +900,14 @@ function mailText(){
 function showDashNotice(html){var el=$("dashNotice");el.innerHTML=html;el.classList.add("on")}
 $("finishSetup").onclick=function(){
   if(!state.mode){$("modeMsg").textContent="Please choose Full auto or Semi-auto first.";return}
-  if(!validEmail()){showStep(1);$("emailMsg").textContent="Enter a correct mail id first — Jarvis follow-up mail will go there when 20+ jobs are waiting.";return}
+  if(!validEmail()){showStep(1);$("emailMsg").textContent="Enter a correct mail id first — your completion mail will go there once the mail backend is active.";return}
   var wasEditing=state.editing;
   state.completed=true; state.loggedIn=true; state.email=$("email").value.trim();
-  state.editing=false; editSnapshot=null; updateEditUI(); saveProfile(); render(); syncBackend(); /* setup finish / edit resubmit */
+  state.editing=false; editSnapshot=null; updateEditUI(); saveProfile(); render();
   var pr=profileLine();
   $("tickHeading").innerHTML=wasEditing?'Details <span style="color:var(--green)">updated!</span>':'Setup <span style="color:var(--green)">complete!</span>';
   $("tickChips").innerHTML='<span>📍 '+esc(locName())+'</span><span>'+esc(pr.roles.join(" / ")||"Your field")+'</span><span>'+(state.mode==="full"?"🤖 Full auto":"👆 Semi-auto")+'</span><span>✉️ '+esc(state.email)+'</span>'+(state.mail10?'<span>Mail every 10 hours</span>':'');
-  $("tickMail").innerHTML="✉️ <b>Backend connected ✓</b> Your setup and waiting count are saved for Jarvis to monitor. If jobs waiting for your manual apply reach <b>20 or more</b>, Jarvis will send a follow-up mail to <b>"+esc(state.email)+"</b> asking you to kindly spend some time and apply — checked hourly, no need to keep this page open."+(emailTypoSuggestion(state.email)?" <b>⚠️ But your mail id looks like a typo</b> — fix it in Edit my details, or Jarvis mail cannot reach you.":"");
+  $("tickMail").innerHTML="✉️ <b>About your setup mail:</b> it has <b>not been sent yet</b> — this page cannot send mail on its own. Sriram/Jarvis still has to activate mail sending, then your completion mail and 10-hour updates will come to <b>"+esc(state.email)+"</b>. Your setup is saved, and your dashboard already shows your jobs.";
   state.justFinished=true;
   showStep(5);
 };
